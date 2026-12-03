@@ -22,7 +22,7 @@ const PAGE_TITLES = {
     '/branches': 'Multi-Branch Management',
     '/audit': 'System Audit Logs',
     '/leads': 'Sales & Leads',
-    '/automations': 'Automations & Outreach',
+    '/reminders': 'Reminders',
     '/member-dashboard': 'My Fitness Portal',
     '/member-classes': 'My Class Schedule',
 };
@@ -202,7 +202,7 @@ const AppHeader = () => {
                                 fontSize: '0.875rem',
                                 boxShadow: '0 2px 5px rgba(0,0,0,0.05)'
                             }}>
-                                {gyms.find(b => (b._id || b.id) === user.branchId)?.name || 'H4 Branch'}
+                                {gyms.find(b => (b._id || b.id) === user.branchId)?.name || user.gymName || 'Your branch'}
                             </div>
                         ) : (
                             <div className="header-context-picker header-context-picker--division" style={{

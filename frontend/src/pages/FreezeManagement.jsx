@@ -87,7 +87,7 @@ const FreezeManagement = () => {
 
     return (
         <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+            <div className="page-header">
                 <div>
                     <h2 style={{ marginBottom: '0.25rem' }}> Membership Freeze</h2>
                     <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>

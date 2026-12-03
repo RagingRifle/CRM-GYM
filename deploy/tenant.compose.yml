@@ -1,0 +1,80 @@
+name: gymcrm-${TENANT_GYM_ID:?Set TENANT_GYM_ID}
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: gymcrm
+      POSTGRES_USER: gymcrm_bootstrap
+      POSTGRES_PASSWORD: ${TENANT_DB_ADMIN_PASSWORD:?Set TENANT_DB_ADMIN_PASSWORD}
+      TENANT_DB_PASSWORD: ${TENANT_DB_PASSWORD:?Set TENANT_DB_PASSWORD}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - ./tenant-postgres-init.sql:/docker-entrypoint-initdb.d/01-create-app-role.sql:ro
+    networks:
+      - database
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "gymcrm_bootstrap", "-d", "gymcrm"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  api:
+    image: gymcrm-api:tenant
+    build: ../backend
+    command: ["node", "server.js"]
+    environment:
+      PORT: 5000
+      DATABASE_URL: postgresql://gymcrm:${TENANT_DB_PASSWORD:?Set TENANT_DB_PASSWORD}@db:5432/gymcrm
+      TENANT_GYM_ID: ${TENANT_GYM_ID:?Set TENANT_GYM_ID}
+      TENANT_BRANCH_ID: ${TENANT_BRANCH_ID:-}
+      TENANT_PLAN: ${TENANT_PLAN:-club}
+      JWT_SECRET: ${TENANT_JWT_SECRET:?Set TENANT_JWT_SECRET}
+      CLIENT_URL: ${TENANT_ORIGIN:?Set TENANT_ORIGIN}
+      CORS_ORIGINS: ${TENANT_ORIGIN:?Set TENANT_ORIGIN}
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      FROM_EMAIL: ${FROM_EMAIL:-}
+      FROM_NAME: ${FROM_NAME:-Gym CRM}
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+      WA_PHONE_NUMBER_ID: ${WA_PHONE_NUMBER_ID:-}
+      WA_ACCESS_TOKEN: ${WA_ACCESS_TOKEN:-}
+    networks:
+      - default
+      - database
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5000/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+    restart: unless-stopped
+
+  web:
+    image: gymcrm-web:tenant
+    build: ../frontend
+    ports:
+      - 127.0.0.1:${TENANT_WEB_PORT:?Set TENANT_WEB_PORT}:80
+    volumes:
+      - ./tenant.nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+networks:
+  database:
+    internal: true
+
+volumes:
+  postgres:

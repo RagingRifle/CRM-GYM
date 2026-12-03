@@ -3,6 +3,8 @@
  * Keeping these in one place makes policy changes (e.g. cooldown length,
  * lockout thresholds) a single-file edit.
  */
+const { tenantGymId } = require('./tenant');
+
 module.exports = {
   // --- OTP security ---
   OTP_TTL_MINUTES: 10,
@@ -28,7 +30,7 @@ module.exports = {
   // Gym IDs that belong to the "H4" division/brand, as opposed to the general
   // FitPass/FitPrime partner gyms. Kept as a single source of truth so the
   // list only needs updating in one place if the H4 gym(s) ever change.
-  H4_GYM_IDS: [
+  H4_GYM_IDS: tenantGymId ? [tenantGymId] : [
     'gym-crm-local',
     '05a08fdf-7427-48a5-8b25-e18d5a5668cd',
     '327d37e7-f978-43a9-82ef-e6c4a4dc3c5d',

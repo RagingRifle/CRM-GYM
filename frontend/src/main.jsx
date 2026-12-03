@@ -5,6 +5,7 @@ import './index.css'
 import { AuthProvider } from './context/AuthContext'
 import { ToastProvider } from './context/ToastContext.jsx'
 import { ThemeProvider } from './context/ThemeContext.jsx'
+import { WorkspacePlanProvider } from './context/WorkspacePlanContext.jsx'
 
 document.documentElement.dataset.theme = localStorage.getItem('gymcrm-theme') === 'dark' ? 'dark' : 'light'
 
@@ -13,7 +14,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <ThemeProvider>
       <AuthProvider>
         <ToastProvider>
-          <App />
+          <WorkspacePlanProvider><App /></WorkspacePlanProvider>
         </ToastProvider>
       </AuthProvider>
     </ThemeProvider>

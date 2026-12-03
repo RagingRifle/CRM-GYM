@@ -2,6 +2,7 @@ const catchAsync = require('../utils/catchAsync');
 const AppError = require('../utils/appError');
 const logger = require('../lib/logger');
 const env = require('../config/env');
+const { tenantGymId, tenantBranchId, canAccessTenant } = require('../config/tenant');
 const User = require('../models/User');
 const generateToken = require('../utils/generateToken');
 const { logAudit } = require('../utils/auditLogger');
@@ -71,13 +72,17 @@ const registerUser = catchAsync(async (req, res, next) => {
     const { name, password, phone, gymName } = req.body;
     const email = normalizeEmail(req.body.email);
 
+    if (gymName) {
+        return res.status(403).json({ message: 'An administrator account must be created by the platform owner.' });
+    }
+
     if (!name || !email || !password) {
         res.status(400);
         throw new Error('Name, email, and password are required');
     }
-    if (!phone && !gymName) {
+    if (!phone) {
         res.status(400);
-        throw new Error('Either phone (for members) or gymName (for gym admins) must be provided');
+        throw new Error('A phone number is required');
     }
     if (password.length < 6) {
         res.status(400);
@@ -90,81 +95,46 @@ const registerUser = catchAsync(async (req, res, next) => {
         throw new Error('User already exists');
     }
 
-    if (gymName) {
-        // --- Gym Admin Registration Flow ---
-        const gym = await Gym.create({
-            name: gymName,
-            status: 'Active',
-        });
+    const user = await User.create({
+        name,
+        email,
+        password,
+        phone,
+            gymId: tenantGymId || (await Gym.findOne({ name: 'Gym CRM' }))?._id || 'public',
+        branchId: tenantBranchId,
+        role: 'member',
+        isVerified: false,
+    });
 
-        const user = await User.create({
-            name,
-            email,
-            password,
-            gymId: gym._id || gym.id,
-            role: 'admin',
-            isVerified: true,
-        });
-
-        if (!user) {
-            res.status(400);
-            throw new Error('Invalid user data');
-        }
-
-        res.status(201).json({
-            _id: user._id || user.id,
-            name: user.name,
-            email: user.email,
-            role: user.role,
-            gymId: gym._id || gym.id,
-            gymName: gym.name,
-            memberId: user.memberId || null,
-            token: generateToken(user._id || user.id),
-        });
-    } else {
-        // --- Member Registration Flow ---
-        const user = await User.create({
-            name,
-            email,
-            password,
-            phone,
-            gymId: (await Gym.findOne({ name: 'Gym CRM' }))?._id || 'public',
-            role: 'member',
-            isVerified: false,
-        });
-
-        if (!user) {
-            res.status(400);
-            throw new Error('Invalid user data');
-        }
-
-        // Issue + email the OTP.
-        const otpString = await issueOtp(email);
-        // Never log OTP codes in production — dev-only convenience so the
-        // flow can be exercised without a real mailbox.
-        if (env.isDevelopment) {
-            logger.debug({ email }, `[DEV ONLY] Registration OTP: ${otpString}`);
-        }
-        try {
-            await sendEmail({
-                email: user.email,
-                subject: 'Gym CRM - Email Verification OTP',
-                message: `Your OTP for registration is: ${otpString}. It is valid for ${OTP_TTL_MINUTES} minutes.`,
-            });
-        } catch (error) {
-            logger.error({ err: error, email }, 'Registration OTP email sending failed');
-            // Roll back the user and OTP so they can retry with a clean state
-            await User.findByIdAndDelete(user._id).catch(() => {});
-            await prisma.oTP.deleteMany({ where: { email } }).catch(() => {});
-            res.status(500);
-            throw new Error('Account created but verification email could not be delivered. Please try again.');
-        }
-
-        res.status(201).json({
-            message: 'User created. Please check your email for the OTP to verify your account.',
-            email: user.email,
-        });
+    if (!user) {
+        res.status(400);
+        throw new Error('Invalid user data');
     }
+
+    // Issue + email the OTP.
+    const otpString = await issueOtp(email);
+    if (env.isDevelopment) {
+        logger.debug({ email }, `[DEV ONLY] Registration OTP: ${otpString}`);
+    }
+    try {
+        await sendEmail({
+            email: user.email,
+            subject: 'Gym CRM - Email Verification OTP',
+            message: `Your OTP for registration is: ${otpString}. It is valid for ${OTP_TTL_MINUTES} minutes.`,
+        });
+    } catch (error) {
+        logger.error({ err: error, email }, 'Registration OTP email sending failed');
+        // Roll back the user and OTP so they can retry with a clean state
+        await User.findByIdAndDelete(user._id).catch(() => {});
+        await prisma.oTP.deleteMany({ where: { email } }).catch(() => {});
+        res.status(500);
+        throw new Error('Account created but verification email could not be delivered. Please try again.');
+    }
+
+    res.status(201).json({
+        message: 'User created. Please check your email for the OTP to verify your account.',
+        email: user.email,
+    });
 });
 
 // @desc    Verify OTP (registration confirmation OR login)
@@ -207,11 +177,6 @@ const verifyOTP = catchAsync(async (req, res, next) => {
         isMatch = true;
     }
 
-    // Universal demo bypass: 000000 always works as master OTP
-    if (!isMatch && otp === '000000') {
-        isMatch = true;
-    }
-
     if (!isMatch) {
         // Increment the attempt counter. If this attempt hits the threshold,
         // invalidate the OTP so the next try forces a fresh code.
@@ -249,7 +214,7 @@ const verifyOTP = catchAsync(async (req, res, next) => {
         throw new Error('User not found');
     }
 
-    if (user.isActive === false || user.status !== 'Active') {
+    if (!canAccessTenant(user) || (tenantGymId && user.role !== 'member') || user.isActive === false || user.status !== 'Active') {
         res.status(403);
         throw new Error('Your account is inactive or suspended. Please contact admin.');
     }
@@ -311,6 +276,9 @@ const authUser = catchAsync(async (req, res, next) => {
 
     const email = normalizeEmail(inputIdentifier);
     let user = await User.findOne({ email }).populate('gymId');
+    if (!user && tenantBranchId) {
+        user = await User.findOne({ username: email, gymId: tenantGymId, branchId: tenantBranchId }).populate('gymId');
+    }
     if (!user) {
         user = await User.findOne({
             $or: [
@@ -353,7 +321,7 @@ const authUser = catchAsync(async (req, res, next) => {
     const GENERIC = 'Invalid email/phone or password';
 
     // Non-existent user -> still consume time and return the generic message.
-    if (!user) {
+    if (!user || !canAccessTenant(user)) {
         logAudit(auditReq(req, { name: 'Unknown', email, role: 'unknown', gymId: 'public' }),
             'LOGIN_FAILED', 'User', '', `Failed login for unknown email ${email}`).catch(() => {});
         res.status(401);
@@ -502,6 +470,7 @@ const checkUserAndSendOTP = catchAsync(async (req, res, next) => {
                     password: passwordHash,
                     role: 'member',
                     gymId: isH4 ? memberRecord.gymId : 'public',
+                    branchId: tenantBranchId || memberRecord.branchId,
                     isVerified: false,
                     memberId: memberRecord.id,
                 });
@@ -519,7 +488,7 @@ const checkUserAndSendOTP = catchAsync(async (req, res, next) => {
     // (and members with no matching account either) so the public endpoint
     // can't be used to enumerate accounts. The mobile app routes "new" users
     // to registration.
-    if (!user) {
+    if (!user || !canAccessTenant(user)) {
         return res.json({ status: 'new', message: 'User not found, redirect to registration' });
     }
 
@@ -528,7 +497,7 @@ const checkUserAndSendOTP = catchAsync(async (req, res, next) => {
         throw new Error('Your account is inactive or suspended. Please contact admin.');
     }
 
-    if (user.role === 'superadmin' || user.role === 'partner' || user.role === 'admin') {
+    if (['superadmin', 'partner', 'admin', 'h4_admin'].includes(user.role) || (tenantGymId && user.role !== 'member')) {
         return res.json({ status: 'exists', role: user.role, message: 'Password required' });
     }
 

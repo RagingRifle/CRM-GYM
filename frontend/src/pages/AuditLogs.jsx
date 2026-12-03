@@ -131,7 +131,7 @@ const AuditLogs = () => {
                 </div>
             )}
             
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+            <div className="page-header">
                 <div>
                     <h2 style={{ marginBottom: '0.25rem', display: 'flex', alignItems: 'center', gap: '0.55rem' }}><Search size={25} strokeWidth={2.2} /> Audit Logs</h2>
                     <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>{total} total events tracked</p>

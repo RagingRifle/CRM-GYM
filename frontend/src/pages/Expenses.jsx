@@ -142,7 +142,7 @@ const Expenses = () => {
     };
 
     return <div className="fade-in">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap', marginBottom: 20 }}>
+        <div className="page-header">
             <div><h1 style={{ fontSize: '1.875rem', fontWeight: 750, color: 'var(--text-primary)', marginBottom: 4 }}>Expenses</h1><p style={{ color: 'var(--text-secondary)' }}>See operating costs by time, category, and branch.</p></div>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                 <button onClick={() => { setNotice(''); setShowCategoryModal(true); }} className="btn btn-secondary"><Pencil size={16} /> Manage categories</button>

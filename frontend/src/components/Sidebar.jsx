@@ -1,6 +1,7 @@
 import { useContext } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
+import { requiredPlan, useWorkspacePlan } from '../context/WorkspacePlanContext';
 import { useSidebar } from '../context/SidebarContext';
 import API from '../services/api';
 import {
@@ -45,7 +46,7 @@ const NAV_GROUPS = {
 
                 { name: 'Members', path: '/members', icon: Users },
                 { name: 'Leads', path: '/leads', icon: Target },
-                { name: 'Automations & Outreach', path: '/automations', icon: BellRing },
+                { name: 'Reminders', path: '/reminders', icon: BellRing },
                 { name: 'Plans', path: '/plans', icon: Package },
                 { name: 'Products & Coins', path: '/products', icon: Banknote },
                 { name: 'Classes', path: '/classes', icon: Dumbbell },
@@ -85,7 +86,7 @@ const NAV_GROUPS = {
             items: [
                 { name: 'Members', path: '/members', icon: Users },
                 { name: 'Leads', path: '/leads', icon: Target },
-                { name: 'Automations & Outreach', path: '/automations', icon: BellRing },
+                { name: 'Reminders', path: '/reminders', icon: BellRing },
                 { name: 'Attendance', path: '/attendance', icon: UserCheck },
             ]
         },
@@ -155,6 +156,7 @@ const NAV_GROUPS = {
 };
 
 const Sidebar = () => {
+    const { featureEnabled } = useWorkspacePlan();
     const { collapsed, toggle, mobileOpen, closeMobile } = useSidebar();
     const { user, logout, selectedGymId, changeSelectedGym, activeDivision, changeActiveDivision, selectedBranchId } = useContext(AuthContext);
     const location = useLocation();
@@ -189,7 +191,7 @@ const Sidebar = () => {
                     { name: `Gym Dashboard${suffix}`, path: '/dashboard', icon: LayoutDashboard },
                     { name: `Members${suffix}`, path: '/members', icon: Users },
                     { name: `Leads${suffix}`, path: '/leads', icon: Target },
-                    { name: 'Automations & Outreach', path: '/automations', icon: BellRing },
+                    { name: 'Reminders', path: '/reminders', icon: BellRing },
                     { name: `Plans${suffix}`, path: '/plans', icon: Package },
                             { name: 'Products & Coins', path: '/products', icon: Banknote },
                     { name: `Classes${suffix}`, path: '/classes', icon: Dumbbell },
@@ -246,7 +248,7 @@ const Sidebar = () => {
 
             { name: `Members${suffix}`, path: '/members', icon: Users },
             { name: `Leads${suffix}`, path: '/leads', icon: Target },
-            { name: 'Automations & Outreach', path: '/automations', icon: BellRing },
+            { name: 'Reminders', path: '/reminders', icon: BellRing },
             { name: `Plans${suffix}`, path: '/plans', icon: Package },
             { name: 'Products & Coins', path: '/products', icon: Banknote },
             { name: `Classes${suffix}`, path: '/classes', icon: Dumbbell },
@@ -280,7 +282,6 @@ const Sidebar = () => {
                     { name: `Analytics${suffix}`, path: '/analytics', icon: LineChart },
                     { name: `Workout Plans${suffix}`, path: '/workout-plans', icon: Dumbbell },
                     { name: `Diet Plans${suffix}`, path: '/diet-plans', icon: Apple },
-                    ...(!user?.branchId ? [{ name: 'Admins Directory', path: '/h4/admins', icon: ShieldCheck }] : []),
                     { name: 'Audit Logs', path: '/audit', icon: History },
                     { name: `Settings${suffix}`, path: '/settings', icon: Settings },
                 ]
@@ -295,11 +296,19 @@ const Sidebar = () => {
             ...group,
             items: group.items.filter(item => {
                 if (item.path === '/branches') return false;
-                if (role === 'h4_admin' && !['/dashboard', '/members', '/leads', '/plans', '/classes', '/body-assessments', '/payments', '/sales', '/expenses', '/dues', '/attendance', '/trainer-attendance', '/payroll', '/reports', '/freeze', '/analytics', '/workout-plans', '/diet-plans'].includes(item.path)) return false;
+                if (import.meta.env.VITE_TENANT_MODE !== 'true' && role === 'h4_admin' && !['/dashboard', '/members', '/leads', '/plans', '/classes', '/body-assessments', '/payments', '/sales', '/expenses', '/dues', '/attendance', '/trainer-attendance', '/payroll', '/reports', '/freeze', '/analytics', '/workout-plans', '/diet-plans'].includes(item.path)) return false;
                 return true;
             })
         }));
     }
+
+    groups = groups.map(group => ({
+        ...group,
+        items: group.items.filter(item => {
+            const access = requiredPlan(item.path);
+            return !access || featureEnabled(access.feature);
+        })
+    })).filter(group => group.items.length);
 
     const isActive = (path) => location.pathname === path;
 

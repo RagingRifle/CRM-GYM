@@ -13,8 +13,10 @@ import {
 import { useRouter } from 'expo-router';
 import { theme } from '@/design-system/theme';
 import { H4TopHeader } from '@/features/h4/components/H4TopHeader';
+import { useWorkspacePlan } from '@/lib/workspace-plan';
 
 const MORE_LINKS = [
+  { title: 'Reminders', detail: 'Messages from your gym', route: '/reminders', Icon: CalendarCheck },
   { title: 'H4 merchandise', detail: 'Browse products and ask at the gym to buy', route: '/(h4)/shop', Icon: Package },
   { title: 'Nutrition', detail: 'Meals and daily targets', route: '/(h4)/diets', Icon: Apple },
   { title: 'Group classes', detail: 'Find your next session', route: '/(h4)/classes', Icon: CalendarCheck },
@@ -26,6 +28,7 @@ const MORE_LINKS = [
 
 export default function H4MoreScreen() {
   const router = useRouter();
+  const { data: plan } = useWorkspacePlan();
 
   return (
     <SafeAreaView style={styles.root} edges={['left', 'right', 'bottom']}>
@@ -36,7 +39,7 @@ export default function H4MoreScreen() {
         <Text style={styles.subtitle}>Your coaching, care and membership tools in one place.</Text>
 
         <View style={styles.grid}>
-          {MORE_LINKS.map(({ title, detail, route, Icon }) => (
+          {MORE_LINKS.filter(({ route }) => !['/(h4)/diets', '/(h4)/assessments'].includes(route) || plan?.features.includes('coaching')).map(({ title, detail, route, Icon }) => (
             <Pressable
               key={title}
               onPress={() => router.navigate(route as any)}

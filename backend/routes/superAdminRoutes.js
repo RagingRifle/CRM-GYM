@@ -12,14 +12,15 @@ const { protect, authorize } = require('../middleware/authMiddleware');
 
 router.get('/h4-gym', protect, authorize('superadmin', 'h4_admin'), getOrCreateH4Gym);
 
+router.use('/admins', protect, authorize('superadmin'));
 router.route('/admins')
-    .get(protect, authorize('superadmin', 'h4_admin'), getDedicatedAdmins)
-    .post(protect, authorize('superadmin', 'h4_admin'), createDedicatedAdmin);
+    .get(getDedicatedAdmins)
+    .post(createDedicatedAdmin);
 
-router.get('/admin-scopes', protect, authorize('superadmin', 'h4_admin'), getAdminAccountScopes);
+router.get('/admin-scopes', protect, authorize('superadmin'), getAdminAccountScopes);
 
 router.route('/admins/:id')
-    .put(protect, authorize('superadmin', 'h4_admin'), updateDedicatedAdmin)
-    .delete(protect, authorize('superadmin', 'h4_admin'), deleteDedicatedAdmin);
+    .put(updateDedicatedAdmin)
+    .delete(deleteDedicatedAdmin);
 
 module.exports = router;

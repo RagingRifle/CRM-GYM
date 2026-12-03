@@ -1,3 +1,5 @@
+const { tenantGymId } = require('../config/tenant');
+
 /**
  * Attaches `req.tenantFilter` — an object suitable for spreading into
  * any Prisma/MongooseAdapter query. Controllers use this instead of
@@ -9,6 +11,12 @@
  * Query param override: ?gymId=xxx (for superadmin drilling into one gym)
  */
 const tenantFilter = (req, res, next) => {
+    if (tenantGymId) {
+        req.tenantFilter = { gymId: tenantGymId };
+        if (req.user?.branchId) req.tenantFilter.branchId = req.user.branchId;
+        return next();
+    }
+
     const filter = {};
     const headerGymId = req.headers['x-gym-id'];
     const headerBranchId = req.headers['x-branch-id'];

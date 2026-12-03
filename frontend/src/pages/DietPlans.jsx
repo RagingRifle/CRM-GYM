@@ -441,7 +441,7 @@ const DietPlans = () => {
     return (
         <div className="fade-in">
             {/* Header */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
+            <div className="page-header">
                 <div>
                     <h2 style={{ fontWeight: '800', marginBottom: '0.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                         <Apple color="var(--primary)" /> Nutrition & Diets
@@ -456,7 +456,7 @@ const DietPlans = () => {
                 {isTrainerOrAdmin && activeTab === 'templates' && <button className="btn btn-primary" onClick={() => { resetForm(); setTemplateMode(true); setShowModal(true); }}><Plus size={18} /> Create Template</button>}
             </div>
             {error && <div role="alert" className="alert alert-error" style={{ marginBottom: '1rem' }}>{error}</div>}
-            {isTrainerOrAdmin && <div style={{ display: 'flex', gap: '.5rem', marginBottom: '1.5rem' }}>
+            {isTrainerOrAdmin && <div className="admin-tabs" style={{ display: 'flex', gap: '.5rem', marginBottom: '1.5rem' }}>
                 <button className={`btn ${activeTab === 'plans' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setActiveTab('plans')}>Assigned Plans ({plans.length})</button>
                 <button className={`btn ${activeTab === 'templates' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setActiveTab('templates')}>Diet Templates ({templates.length})</button>
                 <button className={`btn ${activeTab === 'progress' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setActiveTab('progress')}>Member Progress</button>
@@ -644,7 +644,7 @@ const DietPlans = () => {
                             <p>Design a nutrition layout or create a new meal plan to get started.</p>
                         </div>
                     ) : (
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '1.5rem' }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 360px), 1fr))', gap: '1.5rem' }}>
                             {filteredPlans.map((plan) => {
                                 const totalCals = plan.meals?.reduce((sum, m) => sum + (Number(m.calories) || 0), 0) || 0;
                                 const assignedCount = Array.isArray(plan.memberIds)

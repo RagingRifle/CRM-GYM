@@ -2,10 +2,13 @@ const express = require('express');
 const helmet = require('helmet');
 // Nodemon schema reload trigger comment - Updated for diet completion logging endpoint.
 const env = require('./config/env');
+const { tenantGymId, tenantBranchId } = require('./config/tenant');
+const { workspacePlan, requireFeature } = require('./middleware/workspaceFeatures');
 const dotenv = require('dotenv');
 const cors = require('cors');
 const morgan = require('morgan');
 const connectDB = require('./config/db');
+const prisma = require('./config/prisma');
 const { PLACEHOLDER_SECRETS } = require('./config/constants');
 
 const { errorHandler, notFound } = require('./middleware/errorMiddleware');
@@ -89,7 +92,15 @@ app.get('/', (req, res) => {
 });
 
 // Health Check
-app.get('/api/health', (req, res) => {
+app.get('/api/health', async (req, res) => {
+    if (tenantGymId) {
+        const workspace = await prisma.gym.findUnique({ where: { id: tenantGymId }, select: { id: true } });
+        if (!workspace) return res.status(503).json({ success: false, status: 'Workspace setup pending' });
+        if (tenantBranchId) {
+            const branch = await prisma.branch.findFirst({ where: { id: tenantBranchId, gymId: tenantGymId }, select: { id: true } });
+            if (!branch) return res.status(503).json({ success: false, status: 'Branch setup pending' });
+        }
+    }
     res.status(200).json({ success: true, status: 'Server running' });
 });
 
@@ -109,6 +120,9 @@ app.use((req, res, next) => {
 });
 
 // Routes
+app.get('/api/v1/workspace-plan', (_req, res) => {
+    res.set('Cache-Control', 'no-store').json({ id: workspacePlan.id, name: workspacePlan.name, features: workspacePlan.features });
+});
 app.use('/api/v1/auth', require('./routes/authRoutes'));
 app.use('/api/v1/plans', require('./routes/planRoutes'));
 app.use('/api/v1/store', require('./routes/storeRoutes'));
@@ -120,16 +134,16 @@ app.use('/api/v1/dashboard', require('./routes/dashboardRoutes'));
 app.use('/api/v1/expenses', require('./routes/expenseRoutes'));
 app.use('/api/v1/member-portal', require('./routes/memberPortalRoutes'));
 app.use('/api/v1/tickets', require('./routes/ticketRoutes'));
-app.use('/api/v1/reports', require('./routes/reportRoutes'));
+app.use('/api/v1/reports', requireFeature('reporting'), require('./routes/reportRoutes'));
 app.use('/api/v1/notifications', require('./routes/notificationRoutes'));
 app.use('/api/v1/communication-automations', require('./routes/communicationRoutes'));
 app.use('/api/v1/classes', require('./routes/classRoutes'));
 app.use('/api/v1/leads', require('./routes/leadRoutes'));
-app.use('/api/v1/analytics', require('./routes/analyticsRoutes'));
+app.use('/api/v1/analytics', requireFeature('reporting'), require('./routes/analyticsRoutes'));
 app.use('/api/v1/audit', require('./routes/auditRoutes'));
 app.use('/api/v1/branches', require('./routes/branchRoutes'));
 app.use('/api/v1/staff', require('./routes/staffRoutes'));
-app.use('/api/v1/superadmin', require('./routes/superAdminRoutes'));
+if (!tenantBranchId) app.use('/api/v1/superadmin', require('./routes/superAdminRoutes'));
 app.use('/api/v1/gyms', require('./routes/gymRoutes'));
 app.use('/api/v1/equipments', require('./routes/equipmentRoutes'));
 app.use('/api/v1/discovery', require('./routes/discoveryRoutes'));
@@ -139,15 +153,15 @@ app.use('/api/v1/discovery', require('./routes/discoveryRoutes'));
 app.use('/api/v1/sessions', require('./routes/sessionRoutes'));
 
 app.use('/api/v1/trainer-assignments', require('./routes/memberTrainerAssignmentRoutes'));
-app.use('/api/v1/workout-templates', require('./routes/workoutTemplateRoutes'));
-app.use('/api/v1/workout-plans', require('./routes/workoutPlanRoutes'));
-app.use('/api/v1/diet-plans', require('./routes/dietPlanRoutes'));
-app.use('/api/v1/diet-templates', require('./routes/dietTemplateRoutes'));
+app.use('/api/v1/workout-templates', requireFeature('coaching'), require('./routes/workoutTemplateRoutes'));
+app.use('/api/v1/workout-plans', requireFeature('coaching'), require('./routes/workoutPlanRoutes'));
+app.use('/api/v1/diet-plans', requireFeature('coaching'), require('./routes/dietPlanRoutes'));
+app.use('/api/v1/diet-templates', requireFeature('coaching'), require('./routes/dietTemplateRoutes'));
 app.use('/api/v1/pt-packages', require('./routes/ptPackageRoutes'));
 app.use('/api/v1/pt-sessions', require('./routes/ptSessionRoutes'));
-app.use('/api/v1/body-assessments', require('./routes/bodyAssessmentRoutes'));
+app.use('/api/v1/body-assessments', requireFeature('coaching'), require('./routes/bodyAssessmentRoutes'));
 app.use('/api/v1/trainer-attendance', require('./routes/trainerAttendanceRoutes'));
-app.use('/api/v1/payroll', require('./routes/payrollRoutes'));
+app.use('/api/v1/payroll', requireFeature('payroll'), require('./routes/payrollRoutes'));
 
 
 // Test routes (Dev only)

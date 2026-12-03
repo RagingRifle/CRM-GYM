@@ -1,0 +1,6 @@
+node_modules
+owner
+.env*
+logs
+coverage
+*.log

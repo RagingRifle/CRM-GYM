@@ -341,7 +341,7 @@ const logCompletedWorkout = catchAsync(async (req, res, next) => {
 
         // Create Audit Log entry for Coach / Admin to view
         await AuditLog.create({
-            gymId: gymId || H4_GYM_IDS[1],
+            gymId: gymId || H4_GYM_IDS[1] || H4_GYM_IDS[0],
             userId: req.user?.id || req.user?._id || null,
             userName: memberName || req.user?.name || 'Member',
             userEmail: req.user?.email || '',
@@ -357,7 +357,7 @@ const logCompletedWorkout = catchAsync(async (req, res, next) => {
         if (trainerId) {
             await Notification.create({
                 recipientId: trainerId,
-                gymId: gymId || H4_GYM_IDS[1],
+                gymId: gymId || H4_GYM_IDS[1] || H4_GYM_IDS[0],
                 type: 'WORKOUT_LOGGED',
                 message: `${memberName || 'Your member'} completed workout: "${planName}"!`,
                 read: false

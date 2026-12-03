@@ -15,13 +15,14 @@ const registerSchema = z.object({
   phone: z.string().min(10, 'Phone number must be at least 10 digits').optional(),
   gymName: z.string().min(1, 'Gym name must be at least 1 character').optional(),
 }).refine(data => data.phone || data.gymName, {
-  message: "Either phone (for members) or gymName (for gym admins) must be provided",
+  message: 'A phone number is required',
   path: ["phone", "gymName"],
 });
 
 const loginSchema = z.object({
   email: z.string().min(1, 'Email address or phone number is required'),
   password: z.string().min(1, 'Password is required'),
+  portalType: z.string().nullish(),
 });
 
 const checkUserSchema = z.object({

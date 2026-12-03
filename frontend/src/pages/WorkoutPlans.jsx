@@ -409,7 +409,7 @@ const WorkoutPlans = () => {
     return (
         <div className="fade-in">
             {/* Header */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
+            <div className="page-header">
                 <div>
                     <h2 style={{ fontWeight: '800', marginBottom: '0.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                         <Dumbbell color="var(--primary)" /> Workout Hub
@@ -511,7 +511,7 @@ const WorkoutPlans = () => {
                                     <p>Design a custom routine or pull a template to assign workout to a member.</p>
                                 </div>
                             ) : (
-                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '1.5rem' }}>
+                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 360px), 1fr))', gap: '1.5rem' }}>
                                     {filteredPlans.map((plan) => {
                                         const assignedMembers = (plan.members?.length ? plan.members : [plan.member].filter(Boolean));
                                         const assignedCount = assignedMembers.length;

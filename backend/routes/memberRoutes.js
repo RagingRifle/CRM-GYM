@@ -16,6 +16,7 @@ const {
 } = require('../controllers/memberController');
 const { protect, authorize } = require('../middleware/authMiddleware');
 const tenantFilter = require('../middleware/tenantFilter');
+const { requireFeature } = require('../middleware/workspaceFeatures');
 const validate = require('../middleware/validate');
 const { z } = require('zod');
 
@@ -53,7 +54,7 @@ router.route('/')
     .get(protect, authorize('admin', 'receptionist', 'trainer', 'superadmin', 'h4_admin'), tenantFilter, getMembers)
     .post(protect, authorize('admin', 'receptionist', 'superadmin', 'h4_admin'), tenantFilter, validate({ body: createMemberSchema }), createMember);
 
-router.get('/export/csv', protect, authorize('admin', 'superadmin', 'h4_admin'), tenantFilter, exportMembersCSV);
+router.get('/export/csv', protect, authorize('admin', 'superadmin', 'h4_admin'), requireFeature('reporting'), tenantFilter, exportMembersCSV);
 router.get('/expiring-soon', protect, authorize('admin', 'receptionist', 'superadmin', 'h4_admin'), tenantFilter, getExpiringSoonMembers);
 
 router.get('/status', protect, tenantFilter, getMembers); // Optional: redundant with query params but good for clarity

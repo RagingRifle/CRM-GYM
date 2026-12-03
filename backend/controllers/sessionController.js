@@ -115,7 +115,7 @@ const checkIn = catchAsync(async (req, res, next) => {
     // Resolve target gymId fallback if QR scanned standard code or missing gymId
     let effectiveGymId = gymId;
     if (!effectiveGymId || effectiveGymId === 'H4_GYM_STANDARD_QR' || effectiveGymId === 'HOME_GYM' || req.body?.qrCode === 'H4_GYM_STANDARD_QR') {
-      effectiveGymId = member.gymId || H4_GYM_IDS[1];
+      effectiveGymId = member.gymId || H4_GYM_IDS[1] || H4_GYM_IDS[0];
     }
 
     // 2. Fetch associated membership plan

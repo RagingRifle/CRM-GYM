@@ -39,10 +39,11 @@ const Login = ({ portal, restrictedAdmin = false }) => {
     const [loading, setLoading] = useState(false);
     const { login } = useContext(AuthContext);
     const navigate = useNavigate();
+    const branchAdminLogin = import.meta.env.VITE_TENANT_MODE === 'true' && portal === 'h4_admin';
 
     const leafPortals = {
         superadmin:           { title: 'Super Admin Portal',       icon: Shield   },
-        h4_admin:             { title: 'Gym CRM Admin Portal',     icon: Dumbbell },
+        h4_admin:             { title: branchAdminLogin ? 'Branch admin sign in' : 'Gym CRM Admin Portal', icon: Dumbbell },
         h4_gym_admin:         { title: 'Gym Admin Portal',         icon: Dumbbell },
         staff:                { title: 'Gym Staff / Trainer',      icon: Users    },
         h4_member:            { title: 'Gym CRM Member Portal',    icon: User     },
@@ -164,12 +165,12 @@ const Login = ({ portal, restrictedAdmin = false }) => {
                     <div className="login-subtitle">Choose your admin classification</div>
 
                     <div className="login-portal-list">
-                        <PortalCard
+                        {import.meta.env.VITE_TENANT_MODE !== 'true' && <PortalCard
                             icon={Shield}
                             label="Super Admin"
                             desc="Overall platform administration and system controls"
                             onClick={() => { setSelectedRole('superadmin'); setCurrentView('login_form'); }}
-                        />
+                        />}
                         <PortalCard
                             icon={Dumbbell}
                             label="Gym CRM Admin"
@@ -266,9 +267,9 @@ const Login = ({ portal, restrictedAdmin = false }) => {
             {/* ─── LOGIN FORM ─── */}
             {currentView === 'login_form' && (
                 <form onSubmit={handleSubmit} className="login-card login-fade">
-                    <button type="button" className="login-back-btn" onClick={handleBack}>
+                    {!branchAdminLogin && <button type="button" className="login-back-btn" onClick={handleBack}>
                         <ArrowLeft size={14} /> Back
-                    </button>
+                    </button>}
 
                     <div className="login-portal-header">
                         <div className="login-portal-emblem">
@@ -290,11 +291,12 @@ const Login = ({ portal, restrictedAdmin = false }) => {
                     )}
 
                     <div className="login-field">
-                        <label>Email Address or Phone Number</label>
+                        <label htmlFor="login-identifier">{branchAdminLogin ? 'Username' : 'Email Address or Phone Number'}</label>
                         <input
+                            id="login-identifier"
                             type="text"
                             className="login-input"
-                            placeholder="Email address or phone number"
+                            placeholder={branchAdminLogin ? 'Username' : 'Email address or phone number'}
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             required
@@ -316,6 +318,9 @@ const Login = ({ portal, restrictedAdmin = false }) => {
                         {loading ? 'Authenticating…' : 'Sign In'}
                     </button>
 
+                    {branchAdminLogin && <p className="login-footer-text">
+                        <Link to="/staff-login">Staff sign in</Link> · <Link to="/member-login">Member sign in</Link>
+                    </p>}
                     {portal === 'h4_member' && (
                         <p className="login-footer-text">
                             New member? <Link to="/register">Create an account</Link>

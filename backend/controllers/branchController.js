@@ -3,7 +3,6 @@ const AppError = require('../utils/appError');
 const Branch = require('../models/Branch');
 const Member = require('../models/Member');
 const Payment = require('../models/Payment');
-const User = require('../models/User');
 const { logAudit } = require('../utils/auditLogger');
 const { z } = require('zod');
 
@@ -101,27 +100,7 @@ const createBranch = catchAsync(async (req, res, next) => {
             longitude: longitude !== undefined ? Number(longitude) : null
         });
 
-        // Automatically provision Branch Admin login credentials using email & mobile number
-        if (email || phone) {
-            const userEmail = (email || `${phone.replace(/\D/g, '')}@branch.com`).trim().toLowerCase();
-            const initialPassword = phone ? phone.trim() : email.trim();
-
-            const existingUser = await User.findOne({ email: userEmail });
-            if (!existingUser && initialPassword) {
-                await User.create({
-                    name: managerName || `${name} Admin`,
-                    email: userEmail,
-                    password: initialPassword,
-                    phone: phone || '',
-                    role: req.user.role === 'h4_admin' ? 'h4_admin' : 'admin',
-                    gymId: req.user.gymId,
-                    branchId: branch._id || branch.id,
-                    isVerified: true
-                });
-            }
-        }
-
-        await logAudit(req, 'BRANCH_CREATED', 'Branch', branch._id, `Branch "${name}" created with initial credentials (${email || phone})`, name);
+        await logAudit(req, 'BRANCH_CREATED', 'Branch', branch._id, `Branch "${name}" created`, name);
         res.status(201).json(branch);
     } catch (err) { next(err); }
 });

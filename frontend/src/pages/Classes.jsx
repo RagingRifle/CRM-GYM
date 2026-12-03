@@ -195,7 +195,7 @@ const Classes = () => {
 
     return (
         <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+            <div className="page-header">
                 <div>
                     <h2 style={{ marginBottom: '0.25rem' }}>{isAddonPage ? 'FitPass class add-ons' : 'Studio Class Scheduling'}</h2>
                     <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>{isAddonPage ? 'Schedule coach-led sessions members can book with FitCoins.' : `${classes.length} class session(s) scheduled across branches`}</p>

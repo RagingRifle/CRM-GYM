@@ -4,6 +4,7 @@ import { getMembers, getPlans, createMember, updateMember, deleteMember, getMemb
 import Modal from '../components/Modal';
 import ResetFiltersButton from '../components/ResetFiltersButton';
 import { AuthContext } from '../context/AuthContext';
+import { useWorkspacePlan } from '../context/WorkspacePlanContext';
 import { QRCodeCanvas } from 'qrcode.react';
 import API from '../services/api';
 import { Loader,  Pencil, Trash2, Smartphone, FileText, RefreshCw, ArrowRightLeft, Download } from 'lucide-react';
@@ -36,6 +37,7 @@ const estimateCoinsPerH4Day = (sourceDivision, sourcePlan, sourcePlanPrice, targ
 };
 
 const Members = () => {
+    const { featureEnabled } = useWorkspacePlan();
     const navigate = useNavigate();
     const location = useLocation();
     const { user, selectedGymId, selectedBranchId, activeDivision } = useContext(AuthContext);
@@ -637,13 +639,13 @@ const Members = () => {
     );
     return (
         <div>
-            <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+            <div className="page-header">
                 <div>
                     <h2 style={{ margin: 0 }}>Members Management</h2>
                     <p style={{ margin: '0.2rem 0 0', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Manage member profiles, subscriptions, and download detailed reports</p>
                 </div>
                 <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap' }}>
-                    <div style={{ display: 'flex', background: 'var(--bg-secondary, #2D251C)', border: '1px solid var(--border-color, #3A3025)', borderRadius: '8px', overflow: 'hidden' }}>
+                    {featureEnabled('reporting') && <div style={{ display: 'flex', background: 'var(--bg-secondary, #2D251C)', border: '1px solid var(--border-color, #3A3025)', borderRadius: '8px', overflow: 'hidden' }}>
                         <button
                             className="btn"
                             onClick={() => handleDownloadCSV(false)}
@@ -673,7 +675,7 @@ const Members = () => {
                         >
                             Export Full Database
                         </button>
-                    </div>
+                    </div>}
                     <button className="btn btn-primary" onClick={() => handleOpenModal()}>+ Add New Member</button>
                 </div>
             </div>
@@ -795,12 +797,12 @@ const Members = () => {
                                         }}>
                                             <RefreshCw size={16} />
                                         </button>
-                                        <button className="btn" style={{ padding: '0.4rem', border: '1px solid var(--border-color)', color: '#0ea5e9', background: 'rgba(14,165,233,0.1)' }} title="Transfer Branch" onClick={() => {
+                                        {import.meta.env.VITE_TENANT_MODE !== 'true' && <button className="btn" style={{ padding: '0.4rem', border: '1px solid var(--border-color)', color: '#0ea5e9', background: 'rgba(14,165,233,0.1)' }} title="Transfer Branch" onClick={() => {
                                             setTransferMemberData(member);
                                             setTransferBranchId(member.branchId?._id || member.branchId || '');
                                         }}>
                                             <ArrowRightLeft size={16} />
-                                        </button>
+                                        </button>}
                                         {isConvertibleMember(member) && <button className="btn" style={{ padding: '0.4rem', border: '1px solid #b9a6f4', color: '#6b4cc2', background: 'rgba(139,92,246,0.1)' }} title={`Convert ${String(member.gymId?._id || member.gymId?.id || member.gymId || '') === 'SYSTEM' ? 'FitPass to H4' : 'H4 to FitPass'}`} aria-label={`Convert ${member.name} between FitPass and H4`} onClick={() => handleOpenDivisionConversion(member)}>
                                             <ArrowRightLeft size={16} />
                                         </button>}

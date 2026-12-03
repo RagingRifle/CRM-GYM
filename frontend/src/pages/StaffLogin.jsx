@@ -40,6 +40,7 @@ export default function StaffLogin() {
     const [loading, setLoading]    = useState(false);
 
     useEffect(() => {
+        if (import.meta.env.VITE_TENANT_MODE === 'true') return;
         API.get('/branches/public')
             .then(({ data }) => setBranches(data))
             .catch(() => setError('Could not load branches. Please refresh and try again.'));
@@ -53,7 +54,7 @@ export default function StaffLogin() {
         setLoading(false);
         if (!result.success) return setError(result.message);
         const assignedBranch = result.user.branchId?._id || result.user.branchId || '';
-        if (assignedBranch && String(assignedBranch) !== String(branchId)) {
+        if (import.meta.env.VITE_TENANT_MODE !== 'true' && assignedBranch && String(assignedBranch) !== String(branchId)) {
             logout();
             return setError('This account is assigned to a different branch. Select your assigned branch and try again.');
         }
@@ -80,7 +81,7 @@ export default function StaffLogin() {
                     </div>
                     <div className="login-title" style={{ marginBottom: '0.25rem' }}>Staff sign in</div>
                     <div className="login-subtitle" style={{ marginBottom: 0 }}>
-                        Select your branch and use your staff credentials
+                        Use your staff credentials
                     </div>
                 </div>
 
@@ -91,7 +92,7 @@ export default function StaffLogin() {
                     </div>
                 )}
 
-                <div className="login-field">
+                {import.meta.env.VITE_TENANT_MODE !== 'true' && <div className="login-field">
                     <label>Branch</label>
                     <select
                         className="login-select"
@@ -106,7 +107,7 @@ export default function StaffLogin() {
                             </option>
                         ))}
                     </select>
-                </div>
+                </div>}
 
                 <div className="login-field">
                     <label>Email or Phone</label>

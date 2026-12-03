@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Gym CRM brings memberships, check-ins, coaching, reminders, and reporting into one workspace for your gym.">
+  <meta name="theme-color" content="#f8f6ef">
+  <title>Gym CRM | Gym management software</title>
+  <link rel="stylesheet" href="/site.css">
+  <script type="module" src="/site.js"></script>
+</head>
+<body>
+  <header class="site-header wrap">
+    <a class="brand" href="/" aria-label="Gym CRM home"><span class="brand-mark" aria-hidden="true">G</span> Gym CRM</a>
+    <nav aria-label="Main navigation">
+      <a href="#features">Features</a>
+      <a href="#plans">Plans</a>
+    </nav>
+    <button class="button button-outline" data-demo>Book a demo <span aria-hidden="true">↗</span></button>
+  </header>
+
+  <main>
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <div class="context-label"><span></span> Gym management software</div>
+        <h1 id="hero-title">Run the gym.<br>Skip the<br><em>paperwork.</em></h1>
+        <p>Manage memberships, check-ins, coaching, and payments from one workspace built for your branch.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#plans">Explore plans <span aria-hidden="true">↓</span></a>
+          <button class="button button-outline" data-demo>Book a demo <span aria-hidden="true">↗</span></button>
+        </div>
+      </div>
+      <figure class="hero-visual">
+        <img src="/strength-gym.jpg" alt="Athlete preparing a barbell in a strength training gym" width="1122" height="1402" fetchpriority="high">
+        <figcaption>
+          <span>One workspace for your branch</span>
+          <p>Members <b aria-hidden="true">·</b> Staff <b aria-hidden="true">·</b> Payments</p>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section id="features" class="features wrap" aria-labelledby="features-title">
+      <div class="section-heading"><h2 id="features-title">From first check-in<br>to closing time.</h2></div>
+      <div class="feature-list">
+        <article><span class="feature-label">Front desk</span><h3>Keep the floor moving.</h3><p>Find member details, book a class, log a check-in, or collect a payment from the branch dashboard.</p></article>
+        <article><span class="feature-label">Coaching</span><h3>Stay with the member.</h3><p>Share training and nutrition plans, record assessments, and send reminders to the member’s inbox.</p></article>
+        <article><span class="feature-label">Back office</span><h3>Know how the gym is doing.</h3><p>Track retention, review financial reports, and manage staff payroll.</p></article>
+      </div>
+    </section>
+
+    <section id="plans" class="plans" aria-labelledby="plans-title">
+      <div class="wrap">
+        <div class="section-heading plan-heading"><h2 id="plans-title">A plan for<br>the way you run.</h2><p>Monthly plans for one branch.<br>Ask for pricing when you book a demo.</p></div>
+        <p id="plans-status" role="status">Loading plans…</p>
+        <div id="plan-list" class="plan-list"></div>
+      </div>
+    </section>
+
+    <section class="closing wrap"><h2>See it in action.</h2><button class="button button-primary" data-demo>Book a demo <span aria-hidden="true">↗</span></button></section>
+  </main>
+
+  <footer class="site-footer wrap"><a class="brand" href="/">Gym CRM</a><p>Already a customer? Sign in from your branch’s link.</p></footer>
+
+  <dialog id="demo-dialog" aria-labelledby="demo-title">
+    <header><h2 id="demo-title">Book a demo</h2><button type="button" id="close-demo" aria-label="Close demo form">×</button></header>
+    <form id="demo-form">
+      <label>Gym name<input name="gym" autocomplete="organization" required minlength="2" maxlength="120"></label>
+      <label>Email<input name="email" type="email" autocomplete="email" required maxlength="200"></label>
+      <label>Plan<select name="tier" required></select></label>
+      <p>We’ll use your email to follow up about your demo.</p>
+      <button class="button button-primary" type="submit">Request demo <span aria-hidden="true">↗</span></button>
+      <p id="demo-status" role="status"></p>
+    </form>
+    <p id="demo-success" hidden tabindex="-1">Request received. We’ll follow up at the email you provided.</p>
+  </dialog>
+</body>
+</html>

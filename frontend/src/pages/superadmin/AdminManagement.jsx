@@ -130,7 +130,7 @@ function AdminManagement() {
 
     return (
         <div style={{ padding: '1rem 0' }}>
-            <header className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+            <header className="page-header">
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                     <ShieldCheck size={28} style={{ color: 'var(--primary)' }} />
                     <h2 style={{ margin: 0 }}>Admins Directory</h2>

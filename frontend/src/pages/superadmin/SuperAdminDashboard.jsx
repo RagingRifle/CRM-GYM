@@ -1,3 +1,4 @@
+import DashboardDateRange, { recentDashboardDates } from '../../components/DashboardDateRange';
 import { useState, useEffect, useContext, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getStats } from '../../services/apiService';
@@ -21,7 +22,6 @@ const formatCurrency = (v) => {
 };
 
 const AMBER_COLORS = ['#FEDF1E', '#D9860F', '#a78bfa', '#34d399', '#f43f5e', '#60a5fa'];
-const dateInputValue = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
 const CustomTooltipRevenue = ({ active, payload, label }) => {
     if (!active || !payload?.length) return null;
@@ -64,11 +64,7 @@ function SuperAdminDashboard() {
     const [stats, setStats] = useState(null);
     const [loading, setLoading] = useState(true);
     const [searchLog, setSearchLog] = useState('');
-    const [dateRange, setDateRange] = useState(() => {
-        const end = new Date();
-        const start = new Date(); start.setDate(start.getDate() - 29);
-        return { startDate: dateInputValue(start), endDate: dateInputValue(end) };
-    });
+    const [dateRange, setDateRange] = useState(() => recentDashboardDates(30));
 
     useEffect(() => {
         const fetchDashboardData = async () => {
@@ -183,20 +179,7 @@ function SuperAdminDashboard() {
         <div className="fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '2rem', paddingBottom: '3rem' }}>
 
             {/* ── Hero Welcome ─────────────────────────────────────────────────── */}
-            <div className="superadmin-hero" style={{
-                background: 'linear-gradient(135deg, rgba(240,160,32,0.12) 0%, rgba(217,134,15,0.06) 50%, transparent 100%)',
-                border: '1px solid rgba(240,160,32,0.25)',
-                borderRadius: 'var(--radius-lg)',
-                padding: '1.75rem 2rem',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '1rem',
-                flexWrap: 'wrap',
-                position: 'relative',
-                overflow: 'hidden'
-            }}>
-                <div style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: 200, background: 'radial-gradient(ellipse at right, rgba(240,160,32,0.1), transparent 70%)', pointerEvents: 'none' }} />
+            <div className="superadmin-hero">
                 <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.35rem' }}>
                         <Dumbbell size={16} color="var(--primary)" />
@@ -234,12 +217,7 @@ function SuperAdminDashboard() {
             </div>
 
             {/* ── Quick Actions ──────────────────────────────────────────────── */}
-            {(user?.role === 'h4_admin' || activeDivision === 'h4') && <section aria-label="Dashboard date filter" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'end', gap: 12, padding: 14, border: '1px solid var(--border)', borderRadius: 12, background: 'var(--bg)' }}>
-                <label style={{ display: 'grid', gap: 5, color: 'var(--text-secondary)', fontSize: 12, fontWeight: 700 }}>FROM<input type="date" value={dateRange.startDate} max={dateRange.endDate} onChange={e => setDateRange(value => ({ ...value, startDate: e.target.value }))} /></label>
-                <label style={{ display: 'grid', gap: 5, color: 'var(--text-secondary)', fontSize: 12, fontWeight: 700 }}>TO<input type="date" value={dateRange.endDate} min={dateRange.startDate} max={dateInputValue(new Date())} onChange={e => setDateRange(value => ({ ...value, endDate: e.target.value }))} /></label>
-                <div style={{ display: 'flex', gap: 7 }}>{[7, 30, 90].map(days => <button key={days} type="button" className="btn btn-secondary" onClick={() => { const end = new Date(); const start = new Date(); start.setDate(start.getDate() - (days - 1)); setDateRange({ startDate: dateInputValue(start), endDate: dateInputValue(end) }); }}>{days} days</button>)}</div>
-                <small style={{ color: 'var(--text-secondary)' }}>Revenue, expenses, check-ins, and new joins update for this period. Member status remains current.</small>
-            </section>}
+            {(user?.role === 'h4_admin' || activeDivision === 'h4') && <DashboardDateRange value={dateRange} onChange={setDateRange} />}
 
             <div>
                 <h2 style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', margin: '0 0 1rem' }}>

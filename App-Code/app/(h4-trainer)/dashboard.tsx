@@ -50,6 +50,10 @@ export default function H4TrainerDashboard() {
             <Text style={styles.welcomeCopy}>Your assigned members and coaching tools, together in one place.</Text>
             <View style={styles.countRow}><View style={styles.countIcon}><Users size={16} color="#735B00" /></View><Text style={styles.countText}><Text style={styles.countNumber}>{members.length}</Text> assigned {members.length === 1 ? 'member' : 'members'}</Text></View>
           </View>
+          <TouchableOpacity style={styles.leaveLink} activeOpacity={0.8} onPress={() => router.push('/reminders' as any)}>
+            <View style={styles.leaveIcon}><CalendarCheck size={18} color="#735B00" /></View>
+            <View style={{ flex: 1 }}><Text style={styles.leaveTitle}>Reminders</Text><Text style={styles.leaveCopy}>Read messages from your branch.</Text></View>
+          </TouchableOpacity>
           <TouchableOpacity style={styles.leaveLink} activeOpacity={0.8} onPress={() => router.push('/(h4-trainer)/leave' as any)}>
             <View style={styles.leaveIcon}><CalendarCheck size={18} color="#735B00" /></View>
             <View style={{ flex: 1 }}><Text style={styles.leaveTitle}>Request time off</Text><Text style={styles.leaveCopy}>Send dates to your branch admin and follow the status.</Text></View>

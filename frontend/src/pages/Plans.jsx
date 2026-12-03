@@ -118,9 +118,8 @@ const Plans = () => {
         <div className="plans-page fade-in">
             <div className="plans-page-header">
                 <div>
-                    <span className="plans-page-kicker">{isH4Plans ? 'H4 membership setup' : 'Gym membership setup'}</span>
-                    <h2>{isH4Plans ? 'H4 Membership Plans' : 'Gym Membership Plans'}</h2>
-                    <p>{isH4Plans ? 'H4 members use these branch managed plans. FitPass session passes are managed separately.' : 'These plans are limited to members of the selected gym.'}</p>
+                    <h2>Membership plans</h2>
+                    <p>Create and manage membership plans for your gym.</p>
                 </div>
                 {isAdmin && (
                     <button className="btn btn-primary" onClick={() => handleOpenModal()}>+ Add New Plan</button>

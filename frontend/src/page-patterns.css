@@ -1,0 +1,130 @@
+.admin-theme .page-content :is(.btn, .input, .form-control) {
+    border-radius: var(--admin-control-radius);
+}
+
+.admin-theme .page-content :is(.input, .form-control) {
+    max-width: 100%;
+}
+
+.admin-theme .page-content :is(.page-header, .plans-page-header, .products-header, .staff-page__header) p {
+    max-width: 70ch;
+    color: var(--admin-muted);
+    line-height: 1.55;
+}
+
+.admin-theme .page-content :is(.table-container, .table-wrapper, .plans-table-wrap) {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.admin-theme .plans-page > .plans-page-header {
+    margin-bottom: .4rem;
+}
+
+.admin-tabs {
+    flex-wrap: wrap;
+    max-width: 100%;
+}
+
+.admin-stack-sm > * {
+    min-width: 0;
+}
+
+@media (max-width: 760px) {
+    .admin-stack-sm { grid-template-columns: minmax(0, 1fr) !important; }
+    .settings-layout > .settings-navigation {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .settings-navigation > :first-child { grid-column: 1 / -1; }
+    .settings-layout > .settings-panel { padding: 1rem !important; }
+}
+
+@media (max-width: 600px) {
+    .admin-theme .main-content { padding: 1rem; }
+}
+
+.dashboard-date-range {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 1rem 1.5rem;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--bg-secondary);
+}
+.dashboard-date-title, .dashboard-date-fields, .dashboard-date-presets {
+    display: flex;
+    gap: .65rem;
+    align-items: end;
+}
+.dashboard-date-title { align-items: center; align-self: center; }
+.dashboard-date-title p { margin: .2rem 0 0; font-size: .8rem; color: var(--text-secondary); }
+.dashboard-date-fields { flex-wrap: wrap; }
+.dashboard-date-fields label, .reminder-card label {
+    display: grid;
+    gap: .3rem;
+    color: var(--text-secondary);
+    font-size: .85rem;
+    font-weight: 650;
+}
+.dashboard-date-fields input, .reminder-card :is(input, select, textarea) {
+    min-height: 42px;
+    padding: .5rem .65rem;
+    color: var(--text-primary);
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font: inherit;
+}
+.dashboard-date-fields input { min-width: 9rem; }
+.dashboard-date-presets { padding: 3px; border: 1px solid var(--border); border-radius: 10px; gap: 3px; }
+.dashboard-date-presets button {
+    min-height: 36px;
+    border: 0;
+    border-radius: 7px;
+    padding: 0 .7rem;
+    color: var(--text-primary);
+    background: transparent;
+    font: inherit;
+    font-size: .85rem;
+    font-weight: 650;
+    cursor: pointer;
+}
+.dashboard-date-presets button:hover, .dashboard-date-presets button[aria-pressed='true'] {
+    background: color-mix(in srgb, var(--primary) 22%, var(--bg-secondary));
+}
+
+.reminders-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; }
+.reminder-card {
+    display: grid;
+    gap: .9rem;
+    padding: 1.2rem;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--bg-secondary);
+}
+.reminder-card h3 { display: flex; align-items: center; gap: .55rem; margin: 0; }
+.reminder-card .btn { justify-self: start; }
+.reminder-card textarea { resize: vertical; }
+.reminder-card summary { cursor: pointer; display: flex; justify-content: space-between; flex-wrap: wrap; gap: .45rem .8rem; }
+.reminder-card summary span { font-size: .8rem; color: var(--text-secondary); }
+.reminder-card summary .reminder-active { color: var(--success-color); font-weight: 700; }
+.reminder-card details { padding-top: .8rem; border-top: 1px solid var(--border); }
+.reminder-card details p { margin: .45rem 0 0; color: var(--text-secondary); white-space: pre-wrap; }
+.reminder-rule, .reminder-form-row { display: grid; gap: .75rem; }
+.reminder-rule { margin-top: .65rem; }
+.reminder-form-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.reminder-card .reminder-toggle { display: flex; gap: .5rem; align-items: center; }
+.reminder-card input[type='checkbox'] { min-height: auto; }
+.reminder-history { margin-top: 1rem; }
+.reminder-error, .reminder-notice { margin-bottom: 1rem; }
+.reminder-error { color: var(--danger-color); }
+.reminder-notice { color: var(--success-color); }
+
+@media (max-width: 760px) {
+    .reminders-grid { grid-template-columns: 1fr; }
+    .dashboard-date-range { align-items: start; }
+}

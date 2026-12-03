@@ -70,7 +70,7 @@ const Dues = () => {
 
     return (
         <div className="fade-in">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
+            <div className="page-header">
                 <div>
                     <h1 style={{ fontSize: '1.875rem', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>Due Management</h1>
                     <p style={{ color: 'var(--text-secondary)', margin: '0.25rem 0 0' }}>Track and collect outstanding balances from members.</p>
@@ -89,6 +89,7 @@ const Dues = () => {
                 {loading ? (
                     <div className="spinner"></div>
                 ) : (
+                    <div className="table-container" role="region" aria-label="Outstanding dues table" tabIndex={0}>
                     <table className="table">
                         <thead>
                             <tr>
@@ -158,6 +159,7 @@ const Dues = () => {
                             )}
                         </tbody>
                     </table>
+                    </div>
                 )}
             </div>
 

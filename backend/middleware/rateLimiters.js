@@ -31,7 +31,7 @@ const globalLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   // Skip the health check so monitoring never gets throttled.
-  skip: (req) => req.path === '/api/health',
+  skip: (req) => req.path === '/health',
   handler: (req, res) => {
     const retryMs = req.rateLimit?.resetTime
       ? new Date(req.rateLimit.resetTime).getTime() - Date.now()

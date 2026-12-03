@@ -151,7 +151,7 @@ const Staff = () => {
     });
 
     const trainerCount = staffList.filter(person => person.role === 'trainer').length;
-    const adminCount = staffList.filter(person => person.role === 'admin').length;
+    const receptionistCount = staffList.length - trainerCount;
 
     return (
         <div className="fade-in staff-page">
@@ -167,7 +167,7 @@ const Staff = () => {
             <section className="staff-page__stats" aria-label="Staff summary">
                 <div className="staff-page__stat"><span className="staff-page__stat-icon staff-page__stat-icon--ink"><Users size={17} /></span><div><strong>{staffList.length}</strong><span>Team members</span></div></div>
                 <div className="staff-page__stat"><span className="staff-page__stat-icon staff-page__stat-icon--yellow"><Dumbbell size={17} /></span><div><strong>{trainerCount}</strong><span>Trainers</span></div></div>
-                <div className="staff-page__stat"><span className="staff-page__stat-icon staff-page__stat-icon--sand"><ShieldCheck size={17} /></span><div><strong>{adminCount}</strong><span>Administrators</span></div></div>
+                <div className="staff-page__stat"><span className="staff-page__stat-icon staff-page__stat-icon--sand"><Users size={17} /></span><div><strong>{receptionistCount}</strong><span>Receptionists</span></div></div>
             </section>
 
             {/* TAB SELECTOR */}
@@ -200,7 +200,6 @@ const Staff = () => {
                             <option value="">All Roles</option>
                             <option value="trainer">Trainer</option>
                             <option value="receptionist">Receptionist</option>
-                            <option value="admin">Admin</option>
                         </select></label>
                         <button className="staff-page__reset" type="button" onClick={() => { setSearch(''); setRoleFilter(''); }}><RotateCcw size={15} /> Reset</button>
                     </div>
@@ -358,7 +357,6 @@ const Staff = () => {
                             >
                                 <option value="trainer">Trainer / Instructor</option>
                                 <option value="receptionist">Receptionist / Desk Staff</option>
-                                <option value="admin">Administrator</option>
                             </select>
                         </div>
                     </div>

@@ -2,12 +2,12 @@ import { useState, useEffect, useContext } from 'react';
 import { getStats, getMembers } from '../services/apiService';
 import { AuthContext } from '../context/AuthContext';
 import API from '../services/api';
+import DashboardDateRange, { recentDashboardDates } from '../components/DashboardDateRange';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, Cell, PieChart, Pie } from 'recharts';
 import { Users, CheckCircle2, AlertTriangle, Clock, Sparkles, IndianRupee, TrendingDown, TrendingUp, Megaphone, Check, QrCode, Calendar, Phone, ChevronDown, Loader } from 'lucide-react';
 import { QRCodeCanvas } from 'qrcode.react';
 
 const COLORS = ['var(--primary-color)', 'var(--accent-color)', '#a855f7', '#d946ef', '#f43f5e'];
-const dateInputValue = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
 const LiveSessionTimer = ({ expiresAt }) => {
     const [timeLeft, setTimeLeft] = useState('');
@@ -58,11 +58,7 @@ const Dashboard = () => {
     const [announceSuccess, setAnnounceSuccess] = useState(false);
     const [showQR, setShowQR] = useState(false);
     const [gymList, setGymList] = useState([]);
-    const [dateRange, setDateRange] = useState(() => {
-        const end = new Date();
-        const start = new Date(); start.setDate(start.getDate() - 29);
-        return { startDate: dateInputValue(start), endDate: dateInputValue(end) };
-    });
+    const [dateRange, setDateRange] = useState(() => recentDashboardDates(30));
 
     useEffect(() => {
         const fetchGymsAndBranches = async () => {
@@ -172,7 +168,7 @@ const Dashboard = () => {
 
     return (
         <div className="fade-in">
-            <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+            <div className="page-header">
                 <div className="page-header-left">
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
                         <h2 style={{ margin: 0 }}>{activeDivision === 'h4' ? 'Gym CRM Dashboard' : 'Partner Dashboard'}</h2>
@@ -191,7 +187,7 @@ const Dashboard = () => {
                                         fontSize: '0.875rem',
                                         boxShadow: 'var(--shadow-sm)'
                                     }}>
-                                        {gymList.find(b => (b._id || b.id) === user.branchId)?.name || 'H4 Branch'}
+                                        {gymList.find(b => (b._id || b.id) === user.branchId)?.name || user.gymName || 'Your branch'}
                                     </div>
                                 ) : (
                                     <div style={{
@@ -275,12 +271,7 @@ const Dashboard = () => {
                 )}
             </div>
 
-            {isH4User && <section aria-label="Dashboard date filter" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.75rem', margin: '0 0 1.5rem', padding: '0.75rem 1rem', border: '1px solid var(--border)', borderRadius: 'var(--radius-md)', background: 'var(--bg-secondary)' }}>
-                <label style={{ display: 'flex', flexDirection: 'column', gap: 3, color: 'var(--text-muted)', fontSize: 11, fontWeight: 600, letterSpacing: '0.05em', textTransform: 'uppercase' }}>FROM<input type="date" value={dateRange.startDate} max={dateRange.endDate} onChange={e => setDateRange(value => ({ ...value, startDate: e.target.value }))} /></label>
-                <label style={{ display: 'flex', flexDirection: 'column', gap: 3, color: 'var(--text-muted)', fontSize: 11, fontWeight: 600, letterSpacing: '0.05em', textTransform: 'uppercase' }}>TO<input type="date" value={dateRange.endDate} min={dateRange.startDate} max={dateInputValue(new Date())} onChange={e => setDateRange(value => ({ ...value, endDate: e.target.value }))} /></label>
-                <div style={{ display: 'flex', gap: 6, marginLeft: 4 }}>{[7, 30, 90].map(days => <button key={days} type="button" className="btn btn-secondary" onClick={() => { const end = new Date(); const start = new Date(); start.setDate(start.getDate() - (days - 1)); setDateRange({ startDate: dateInputValue(start), endDate: dateInputValue(end) }); }}>{days} days</button>)}</div>
-                <small style={{ color: 'var(--text-muted)', fontSize: '0.78rem', marginLeft: 'auto' }}>Revenue, expenses, check-ins, and new joins update for this period. Member status remains current.</small>
-            </section>}
+            {isH4User && <DashboardDateRange value={dateRange} onChange={setDateRange} />}
 
             {/* QR Code Modal */}
             {showQR && (

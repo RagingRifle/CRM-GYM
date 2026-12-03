@@ -171,7 +171,7 @@ const PayrollPage = () => {
 
     return (
         <div className="payroll-page">
-            <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '2rem' }}>
+            <div className="page-header">
                 <div>
                     <h2 style={{ fontWeight: '800', marginBottom: '0.25rem' }}> Payroll & Employee Salaries</h2>
                     <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>Set base pay, track sales points and PT commissions, and prepare payroll.</p>

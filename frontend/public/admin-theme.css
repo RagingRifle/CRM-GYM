@@ -1,0 +1,59 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Syne:wght@700;800&display=swap');
+
+.admin-theme {
+    --admin-page: #f3f0e7;
+    --admin-surface: #fffefa;
+    --admin-tint: #f8f5eb;
+    --admin-line: #e2dbcc;
+    --admin-ink: #202019;
+    --admin-muted: #615e53;
+    --admin-yellow: #fedf1e;
+    --admin-focus: #775e18;
+    --admin-display: 'Outfit', 'Segoe UI', sans-serif;
+    --admin-body: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+    --admin-radius: 14px;
+    --admin-control-radius: 9px;
+    --admin-shadow: 0 2px 8px rgba(39, 32, 17, .05);
+}
+
+.admin-theme :is(.admin-page-heading, .page-header, .plans-page-header, .products-header, .staff-page__header, .superadmin-hero) {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    min-height: 104px;
+    margin-bottom: 1.5rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--admin-line);
+    border-radius: var(--admin-radius);
+    background: linear-gradient(110deg, #faf6e6, var(--admin-surface) 72%);
+    box-shadow: var(--admin-shadow);
+}
+
+.admin-theme :is(.admin-page-heading, .page-header, .plans-page-header, .products-header, .staff-page__header, .superadmin-hero)::before {
+    content: none;
+}
+
+.admin-theme :is(.admin-page-heading, .page-header, .plans-page-header, .products-header, .staff-page__header, .superadmin-hero) :is(h1, h2) {
+    margin: 0 0 .3rem;
+    color: var(--admin-ink);
+    font-family: var(--admin-display);
+    font-size: clamp(1.45rem, 2.1vw, 1.8rem);
+    font-weight: 800;
+    letter-spacing: -.033em;
+    line-height: 1.15;
+}
+
+.admin-theme :is(button, a, input, select, textarea, summary):focus-visible {
+    outline: 2px solid var(--admin-focus);
+    outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+    .admin-theme :is(.admin-page-heading, .page-header, .plans-page-header, .products-header, .staff-page__header, .superadmin-hero) {
+        padding: 1rem;
+    }
+}

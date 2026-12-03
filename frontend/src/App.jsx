@@ -43,7 +43,7 @@ const DiscoveryApprovalQueue = lazy(() => import('./pages/superadmin/DiscoveryAp
 const StaffLogin = lazy(() => import('./pages/StaffLogin'));
 const Products = lazy(() => import('./pages/Products'));
 const Shopping = lazy(() => import('./pages/Shopping'));
-const CommunicationAutomations = lazy(() => import('./pages/CommunicationAutomations'));
+const Reminders = lazy(() => import('./pages/Reminders'));
 
 const PageLoader = () => (
   <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
@@ -61,13 +61,15 @@ function App() {
       <Router>
         <Suspense fallback={<PageLoader />}>
         <Routes>
-        <Route path="/" element={<Navigate to="/member-login" replace />} />
+        <Route path="/" element={<Navigate to={import.meta.env.VITE_TENANT_MODE === 'true' ? '/control-room' : '/member-login'} replace />} />
         <Route path="/login" element={<Navigate to="/member-login" replace />} />
         <Route path="/member-login" element={<Login key="gymcrm_member" portal="h4_member" />} />
         <Route path="/h4/login" element={<Navigate to="/member-login" replace />} />
         <Route path="/staff-login" element={<StaffLogin />} />
-        <Route path="/control-room" element={<Login key="control-room" restrictedAdmin />} />
-        <Route path="/control-panel" element={<Login key="control-panel" restrictedAdmin />} />
+        <Route path="/control-room" element={import.meta.env.VITE_TENANT_MODE === 'true'
+          ? <Login key="branch-admin" portal="h4_admin" />
+          : <Login key="control-room" restrictedAdmin />} />
+        <Route path="/control-panel" element={<Navigate to="/control-room" replace />} />
         <Route path="/register" element={!user ? <Register /> : <Navigate to="/" replace />} />
 
         <Route path="/superadmin/dashboard" element={
@@ -84,7 +86,8 @@ function App() {
 
         <Route path="/products" element={<ProtectedRoute roles={['admin', 'h4_admin', 'superadmin']}><Layout><Products /></Layout></ProtectedRoute>} />
 
-        <Route path="/automations" element={<ProtectedRoute roles={['admin', 'receptionist', 'h4_admin', 'h4_branch_admin', 'superadmin']}><Layout><CommunicationAutomations /></Layout></ProtectedRoute>} />
+        <Route path="/automations" element={<Navigate to="/reminders" replace />} />
+        <Route path="/reminders" element={<ProtectedRoute roles={['admin', 'receptionist', 'h4_admin', 'h4_branch_admin', 'superadmin']}><Layout><Reminders /></Layout></ProtectedRoute>} />
 
 
 
@@ -96,7 +99,7 @@ function App() {
           </ProtectedRoute>
         } />
 
-        <Route path="/h4/admins" element={<ProtectedRoute roles={['h4_admin']}><Layout><AdminManagement /></Layout></ProtectedRoute>} />
+        <Route path="/h4/admins" element={<Navigate to="/dashboard" replace />} />
 
 
 

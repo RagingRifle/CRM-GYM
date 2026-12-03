@@ -295,17 +295,10 @@ const Reports = () => {
   const tm = m.topMetrics || {};
 
   return (
-    <div className="fade-in" style={{ padding: '1.5rem', maxWidth: 1400, margin: '0 auto' }}>
+    <div className="fade-in">
 
       {/* ── Page Header ─────────────────────────────────────────────── */}
-      <div style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        flexWrap: 'wrap',
-        gap: 12,
-        marginBottom: '1.5rem'
-      }}>
+      <div className="page-header">
         <div>
           <h1 style={{
             fontSize: '1.75rem',
@@ -416,7 +409,7 @@ const Reports = () => {
       </div>
 
       {/* ── Tabs Navigation ─────────────────────────────────────────── */}
-      <div style={{
+      <div className="admin-tabs" style={{
         display: 'inline-flex',
         gap: 4,
         background: 'var(--bg-secondary)',
@@ -495,7 +488,7 @@ const Reports = () => {
           </ChartCard>
 
           {/* Bottom row: Plan popularity + Attendance by day */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.25rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: '1.25rem' }}>
             <ChartCard>
               <SectionHeader icon={PieIcon} title="Plan Popularity" sub="Members enrolled per plan" />
               <ResponsiveContainer width="100%" height={240}>
@@ -566,7 +559,7 @@ const Reports = () => {
           {/* Expense by category pie */}
           <ChartCard>
             <SectionHeader icon={PieIcon} title="Expenses by Category" sub="Breakdown for selected date range" />
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, alignItems: 'center' }}>
+            <div className="admin-stack-sm" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, alignItems: 'center' }}>
               <ResponsiveContainer width="100%" height={220}>
                 <PieChart>
                   <Pie
@@ -630,7 +623,7 @@ const Reports = () => {
           </ChartCard>
 
           {/* Bottom row: Plan popularity table + Attendance heatmap */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.25rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: '1.25rem' }}>
             <ChartCard>
               <SectionHeader icon={Target} title="Plan Popularity" sub="Members & revenue per plan" />
               <div style={{ overflowX: 'auto' }}>
@@ -685,7 +678,7 @@ const Reports = () => {
         <div style={{ maxWidth: 600 }}>
           <ChartCard>
             <SectionHeader icon={Download} title="Export Reports as CSV" sub="Select month & year, then download" />
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: '1.5rem' }}>
+            <div className="admin-stack-sm" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: '1.5rem' }}>
               <div>
                 <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 6 }}>Month</label>
                 <select

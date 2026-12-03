@@ -327,7 +327,7 @@ const logCompletedNutrition = catchAsync(async (req, res, next) => {
 
         // Create Audit Log entry for Coach & Admin
         await AuditLog.create({
-            gymId: gymId || H4_GYM_IDS[1],
+            gymId: gymId || H4_GYM_IDS[1] || H4_GYM_IDS[0],
             userId: req.user?.id || req.user?._id || null,
             userName: memberName || req.user?.name || 'Member',
             userEmail: req.user?.email || '',
@@ -342,7 +342,7 @@ const logCompletedNutrition = catchAsync(async (req, res, next) => {
         if (trainerId) {
             await Notification.create({
                 recipientId: trainerId,
-                gymId: gymId || H4_GYM_IDS[1],
+                gymId: gymId || H4_GYM_IDS[1] || H4_GYM_IDS[0],
                 type: 'NUTRITION_LOGGED',
                 message: `${memberName || 'Your member'} hit their nutrition & hydration goal for "${planName}"!`,
                 read: false

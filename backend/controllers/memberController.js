@@ -1,4 +1,5 @@
 const catchAsync = require('../utils/catchAsync');
+const { tenantBranchId } = require('../config/tenant');
 const AppError = require('../utils/appError');
 const Member = require('../models/Member');
 const Plan = require('../models/Plan');
@@ -585,6 +586,9 @@ const getMemberById = catchAsync(async (req, res, next) => {
 const updateMember = catchAsync(async (req, res, next) => {
     try {
         const { name, phone, email, planId, status, joinDate, branchId, gymId, password, discount = 0, finalPrice, paidAmount = 0, method = 'Cash' } = req.body;
+        if (tenantBranchId && branchId !== undefined && branchId !== tenantBranchId) {
+            return res.status(403).json({ message: 'This member must stay in your branch.' });
+        }
 
         const query = await buildMemberQuery(req, req.params.id);
         const member = await Member.findOne(query);
@@ -667,35 +671,13 @@ const updateMember = catchAsync(async (req, res, next) => {
 
             const updatedMember = await member.save();
 
-            // Handle password update if provided
-            if (password && password.trim() !== '') {
-                const User = require('../models/User');
-                const userDoc = await User.findOne({ 
-                    $or: [
-                        { phone: oldPhone },
-                        { memberId: member._id }
-                    ]
-                });
-                if (userDoc) {
-                    userDoc.password = password.trim();
-                    userDoc.phone = member.phone;
-                    if (email) userDoc.email = email.trim().toLowerCase();
-                    await userDoc.save();
-                }
-            }
-
-            // Sync phone/email changes to auth User account
-            if (phone || email) {
-                const User = require('../models/User');
-                const userDoc = await User.findOne({ 
-                    $or: [
-                        { phone: oldPhone },
-                        { memberId: member._id }
-                    ]
-                });
+            if (phone || email || password?.trim()) {
+                const userDoc = await User.findOne({ role: 'member', memberId: member._id })
+                    || (oldPhone && await User.findOne({ role: 'member', gymId: originalGymId, phone: oldPhone }));
                 if (userDoc) {
                     if (phone) userDoc.phone = phone;
                     if (email) userDoc.email = email.trim().toLowerCase();
+                    if (password?.trim()) userDoc.password = password.trim();
                     await userDoc.save();
                 }
             }
@@ -941,6 +923,7 @@ const renewMember = catchAsync(async (req, res, next) => {
 const transferMember = catchAsync(async (req, res, next) => {
     try {
         const { targetBranchId } = req.body;
+        if (tenantBranchId) return res.status(403).json({ message: 'This workspace has one branch.' });
         const member = await Member.findById(req.params.id);
         if (!member) {
             return res.status(404).json({ success: false, message: 'Member not found' });

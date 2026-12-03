@@ -2,8 +2,7 @@ const jwt = require('jsonwebtoken');
 const logger = require('../lib/logger');
 const User = require('../models/User');
 const Branch = require('../models/Branch');
-const Gym = require('../models/Gym');
-const { H4_GYM_IDS } = require('../config/constants');
+const { tenantGymId, canAccessTenant } = require('../config/tenant');
 
 const protect = async (req, res, next) => {
     let token;
@@ -11,7 +10,7 @@ const protect = async (req, res, next) => {
     if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
         try {
             token = req.headers.authorization.split(' ')[1];
-            const decoded = jwt.verify(token, process.env.JWT_SECRET);
+            const decoded = jwt.verify(token, process.env.JWT_SECRET, tenantGymId ? { audience: tenantGymId } : undefined);
             const user = await User.findById(decoded.id).select('-password');
             
             if (!user) {
@@ -19,7 +18,7 @@ const protect = async (req, res, next) => {
                 throw new Error('Not authorized, user not found');
             }
 
-            if (user.isActive === false || user.status !== 'Active') {
+            if (!canAccessTenant(user) || user.isActive === false || user.status !== 'Active') {
                 res.status(403);
                 throw new Error('Not authorized, account is inactive or suspended');
             }
@@ -40,10 +39,6 @@ const protect = async (req, res, next) => {
                     req.user.branchId = req.headers['x-branch-id'];
                 }
             } else if (req.user.role === 'h4_admin') {
-                // Gym CRM admin is locked to the Gym CRM workspace.
-                const h4Gym = await Gym.findOne({ name: 'Gym CRM' }) || await Gym.findOne({ name: 'H4' });
-                req.user.gymId = h4Gym ? h4Gym._id.toString() : H4_GYM_IDS[0];
-                
                 if (req.user.userBranchId) {
                     // Branch-level admin created for a specific location
                     req.user.branchId = req.user.userBranchId;

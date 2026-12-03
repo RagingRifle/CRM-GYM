@@ -202,7 +202,7 @@ const TrainerAttendancePage = () => {
 
     const availableYears = Array.from({ length: 7 }, (_, index) => now.getFullYear() - index);
     return <div className="fade-in">
-        <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap', marginBottom: '1.25rem' }}>
+        <div className="page-header">
             <div><h2 style={{ fontWeight: 800, marginBottom: '.25rem' }}>Trainer Attendance & Work Hours</h2><p style={{ color: 'var(--text-secondary)', fontSize: '.875rem' }}>Daily totals combine every shift; expand a day to inspect individual shifts.</p></div>
             {isAdmin && <form onSubmit={handleMarkLeave} style={{ display: 'flex', alignItems: 'end', gap: '.5rem', flexWrap: 'wrap' }}>
                 <label style={{ display: 'grid', gap: 5, fontSize: '.8rem' }}>Mark leave for<select className="input" required value={selectedTrainerId} onChange={event => setSelectedTrainerId(event.target.value)}><option value="">Select trainer</option>{trainers.map(trainer => <option key={trainer._id || trainer.id} value={trainer._id || trainer.id}>{trainer.name}</option>)}</select></label>

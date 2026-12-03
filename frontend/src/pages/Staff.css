@@ -5,9 +5,7 @@
     --staff-paper: #fffefa;
     --staff-canvas: #f6f3eb;
     --staff-yellow: #fedf1e;
-    width: min(100%, 1380px);
-    margin: 0 auto;
-    padding: clamp(1rem, 2.2vw, 2rem) clamp(.25rem, 1.3vw, 1.1rem) 3rem;
+    padding-bottom: 3rem;
     color: var(--staff-ink);
 }
 

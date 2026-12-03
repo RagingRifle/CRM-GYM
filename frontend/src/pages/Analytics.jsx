@@ -3,7 +3,7 @@ import API from '../services/api';
 import { 
     Loader, Users, TrendingDown, TrendingUp, DollarSign, 
     Calendar, Building2, RefreshCw, AlertTriangle, UserCheck, 
-    Activity, ChevronRight, Award, ShieldAlert, Sparkles, CheckCircle2
+    ChevronRight, Award, ShieldAlert, Sparkles, CheckCircle2
 } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
 import {
@@ -105,16 +105,12 @@ const Analytics = () => {
     const statusData = data?.statusBreakdown?.map(s => ({ name: s._id || 'Unknown', value: s.count })) || [];
 
     return (
-        <div className="fade-in" style={{ padding: '0.25rem 0 2rem' }}>
+        <div className="fade-in">
             {/* Header */}
-            <div style={{ marginBottom: '1.75rem' }}>
-                <h2 style={{ fontWeight: '900', marginBottom: '0.25rem', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <Activity size={24} style={{ color: '#92700A' }} /> Churn & Retention Analytics
-                </h2>
-                <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', margin: 0 }}>
-                    Business intelligence metrics, member retention tracking, and cohort performance
-                </p>
-            </div>
+            <div className="page-header"><div className="page-header-left">
+                <h2>Churn & Retention Analytics</h2>
+                <p>Track member retention and compare membership cohorts.</p>
+            </div></div>
 
             {/* Filter Toolbar */}
             <div className="card" style={{ 
@@ -214,7 +210,7 @@ const Analytics = () => {
             </div>
 
             {/* Charts Row */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))', gap: '1.5rem', marginBottom: '1.75rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 380px), 1fr))', gap: '1.5rem', marginBottom: '1.75rem' }}>
                 {/* Churn Trend */}
                 <div className="card" style={{ padding: '1.25rem 1.5rem', background: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '14px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
@@ -280,7 +276,7 @@ const Analytics = () => {
             </div>
 
             {/* Bottom Row: Top Members + Inactive Table */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))', gap: '1.5rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 380px), 1fr))', gap: '1.5rem' }}>
                 {/* Top Value Members */}
                 <div className="card" style={{ padding: '1.25rem 1.5rem', background: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '14px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '1.25rem' }}>

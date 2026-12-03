@@ -1,5 +1,4 @@
-# Base image
-FROM node:20-alpine
+FROM node:24-alpine
 
 # Set working directory
 WORKDIR /app
@@ -7,12 +6,10 @@ WORKDIR /app
 # Copy dependency manifests
 COPY package*.json ./
 COPY prisma ./prisma/
+COPY prisma.config.ts ./
 
 # Install dependencies
-RUN npm ci
-
-# Generate Prisma client
-RUN npx prisma generate
+RUN npm ci --legacy-peer-deps --no-audit --no-fund
 
 # Copy source files
 COPY . .
@@ -22,6 +19,7 @@ EXPOSE 5000
 
 # Set production env
 ENV NODE_ENV=production
+USER node
 
 # Start command
 CMD ["npm", "start"]

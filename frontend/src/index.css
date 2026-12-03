@@ -3,8 +3,6 @@
    White / Cream / Yellow / Black Signature System
    ============================================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&family=Syne:wght@700;800&display=swap');
-
 /* --- CSS Variables: LIGHT MODE (DEFAULT - Cream, White, Yellow, Black Text) --- */
 :root,
 [data-theme="light"] {
@@ -3259,15 +3257,6 @@ body {
     background:
         linear-gradient(112deg, color-mix(in srgb, var(--primary) 10%, var(--bg)), var(--bg) 54%);
     box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.035);
-}
-
-.page-header::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: 0 auto 0 0;
-    width: 4px;
-    background: linear-gradient(180deg, #F6BA54, #D87924);
 }
 
 .page-header::after {

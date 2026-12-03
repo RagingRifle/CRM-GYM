@@ -35,6 +35,7 @@ import {
 } from '@/components/ui/app-icons';
 import { Skeleton } from '@/components/ui';
 import { useH4Dashboard, useH4Plan, useH4Classes, useH4BookClass, useH4CancelClass, useH4WorkoutPlans, useH4DietPlans } from '../api/h4.api';
+import { useWorkspacePlan } from '@/lib/workspace-plan';
 import { useAuth } from '@/features/auth';
 import { storage } from '@/lib/storage';
 import { H4TopHeader } from './H4TopHeader';
@@ -589,13 +590,12 @@ function H4DashboardSkeleton() {
 
 //  Export Component 
 export function H4Dashboard() {
+  const { data: plan } = useWorkspacePlan();
+  const coaching = plan?.features.includes('coaching');
   const { isLoading: dbLoading } = useH4Dashboard();
   const { isLoading: planLoading } = useH4Plan();
   const { isLoading: classesLoading } = useH4Classes();
-  const { isLoading: workoutLoading } = useH4WorkoutPlans();
-  const { isLoading: dietLoading } = useH4DietPlans();
-
-  const isInitialLoading = dbLoading || planLoading || classesLoading || workoutLoading || dietLoading;
+  const isInitialLoading = dbLoading || planLoading || classesLoading;
 
   if (isInitialLoading) {
     return <H4DashboardSkeleton />;
@@ -611,8 +611,8 @@ export function H4Dashboard() {
       >
         <MemberHeroBanner />
         <MemberBranchDetailsCard />
-        <TodayWorkoutSummaryCard />
-        <TodayNutritionSummaryCard />
+        {coaching && <TodayWorkoutSummaryCard />}
+        {coaching && <TodayNutritionSummaryCard />}
         <HomeStudioClassesSection />
         <RecentCheckIns />
       </ScrollView>

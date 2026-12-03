@@ -133,7 +133,7 @@ const Leads = () => {
     return (
         <div>
             {/* Header */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+            <div className="page-header">
                 <div>
                     <h2 style={{ marginBottom: '0.25rem' }}> Lead Management</h2>
                     <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>{safeLeads.length} total leads · {summary?.followUpDue || 0} follow-up(s) due</p>

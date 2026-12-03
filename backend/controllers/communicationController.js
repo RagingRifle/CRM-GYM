@@ -1,86 +1,85 @@
+const { randomUUID } = require('node:crypto');
+const { z } = require('zod');
 const prisma = require('../config/prisma');
+const { tenantBranchId } = require('../config/tenant');
+const { hasFeature } = require('../middleware/workspaceFeatures');
 const { RULE_DEFAULTS, ensureDefaultRules } = require('../services/communicationAutomation');
-const { sendEmail } = require('../utils/notificationService');
+const { activeAccounts, staffRoles, deliverReminder } = require('../services/inAppReminders');
 
-const TRIGGERS = new Set(RULE_DEFAULTS.map((rule) => rule.trigger));
-const getGymId = (req) => String(req.user.gymId?._id || req.user.gymId?.id || req.user.gymId || '');
+const scopeOf = req => ({ gymId: String(req.user.gymId || ''), ...(req.user.branchId && { branchId: req.user.branchId }) });
+const canManageRules = req => !req.user.branchId || Boolean(tenantBranchId);
+const audienceSchema = z.enum(['members', 'staff']);
+const recipientScope = (req, audience) => ({
+  ...scopeOf(req), ...activeAccounts, role: audience === 'members' ? 'member' : { in: staffRoles },
+});
 
-const getSettings = async (req, res) => {
-  const gymId = getGymId(req);
-  if (!gymId) return res.status(400).json({ message: 'Select a gym workspace first.' });
-  const [rules, recentMessages, preferences] = await Promise.all([
-    ensureDefaultRules(gymId),
-    prisma.communicationMessage.findMany({ where: { gymId }, orderBy: { createdAt: 'desc' }, take: 15, select: { id: true, channel: true, recipient: true, subject: true, body: true, status: true, error: true, attemptCount: true, sentAt: true, createdAt: true } }),
-    prisma.communicationPreference.count({ where: { gymId } }),
+async function getSettings(req, res) {
+  const scope = scopeOf(req);
+  const [rules, recentMessages] = await Promise.all([
+    hasFeature('automations') ? ensureDefaultRules(scope.gymId) : [],
+    prisma.communicationMessage.findMany({ where: { ...scope, channel: 'in_app' }, orderBy: { createdAt: 'desc' }, take: 30 }),
   ]);
-  res.json({ rules, recentMessages, contactsWithPreferences: preferences, emailConfigured: Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS && process.env.FROM_EMAIL), whatsappMode: 'simulation' });
-};
+  res.json({
+    rules: rules.map(rule => ({ ...rule, enabled: rule.channel === 'in_app' && rule.enabled })),
+    recentMessages,
+    canManageRules: canManageRules(req),
+  });
+}
 
-const updateRule = async (req, res) => {
-  const gymId = getGymId(req);
-  const { trigger } = req.params;
-  if (!TRIGGERS.has(trigger)) return res.status(404).json({ message: 'Automation rule not found.' });
-  const { enabled, days, channel, subject, message } = req.body;
-  if (enabled !== undefined && typeof enabled !== 'boolean') return res.status(400).json({ message: 'Enabled must be true or false.' });
-  if (days !== undefined && (!Number.isInteger(Number(days)) || Number(days) < 0 || Number(days) > 365)) return res.status(400).json({ message: 'Days must be between 0 and 365.' });
-  if (channel !== undefined && !['email', 'whatsapp', 'both'].includes(channel)) return res.status(400).json({ message: 'Channel must be email, whatsapp, or both.' });
-  if (message !== undefined && (typeof message !== 'string' || message.length > 2000)) return res.status(400).json({ message: 'Message must be 2,000 characters or fewer.' });
-  if (subject !== undefined && (typeof subject !== 'string' || subject.length > 200)) return res.status(400).json({ message: 'Subject must be 200 characters or fewer.' });
-  const base = RULE_DEFAULTS.find((rule) => rule.trigger === trigger);
+const ruleSchema = z.object({
+  enabled: z.boolean(),
+  days: z.number().int().min(0).max(365),
+  subject: z.string().trim().min(1).max(200),
+  message: z.string().trim().min(1).max(2000),
+});
+
+async function updateRule(req, res) {
+  if (!canManageRules(req)) return res.status(403).json({ message: 'Only gym-wide admins can edit shared rules.' });
+  const { gymId } = scopeOf(req);
+  const base = RULE_DEFAULTS.find(rule => rule.trigger === req.params.trigger);
+  if (!base) return res.status(404).json({ message: 'Reminder rule not found.' });
+  const parsed = ruleSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ message: parsed.error.issues[0].message });
+  const changes = { ...parsed.data, channel: 'in_app' };
   const rule = await prisma.communicationAutomationRule.upsert({
-    where: { gymId_trigger: { gymId, trigger } },
-    create: { gymId, ...base, enabled: enabled ?? false, days: days === undefined ? base.days : Number(days), channel: channel || 'email', subject: String(subject ?? base.subject).slice(0, 200), message: message ?? base.message },
-    update: { ...(enabled === undefined ? {} : { enabled }), ...(days === undefined ? {} : { days: Number(days) }), ...(channel === undefined ? {} : { channel }), ...(subject === undefined ? {} : { subject: String(subject).slice(0, 200) }), ...(message === undefined ? {} : { message }) },
+    where: { gymId_trigger: { gymId, trigger: base.trigger } },
+    create: { gymId, ...base, ...changes },
+    update: changes,
   });
-  if (rule.enabled === false) await prisma.communicationMessage.updateMany({ where: { gymId, ruleId: rule.id, status: 'pending' }, data: { status: 'cancelled' } });
   res.json(rule);
-};
+}
 
-const getContacts = async (req, res) => {
-  const gymId = getGymId(req);
-  const branchId = req.user.branchId || undefined;
-  const [members, leads] = await Promise.all([
-    prisma.member.findMany({ where: { gymId, ...(branchId ? { branchId } : {}) }, orderBy: { name: 'asc' }, take: 150, select: { id: true, name: true, email: true, phone: true, branchId: true } }),
-    prisma.lead.findMany({ where: { gymId, ...(branchId ? { branchId } : {}), status: { notIn: ['Converted', 'Lost'] } }, orderBy: { name: 'asc' }, take: 100, select: { id: true, name: true, email: true, phone: true, branchId: true } }),
-  ]);
-  const preferences = await prisma.communicationPreference.findMany({ where: { gymId, OR: [{ memberId: { in: members.map((item) => item.id) } }, { leadId: { in: leads.map((item) => item.id) } }] } });
-  const prefMap = new Map(preferences.map((pref) => [pref.memberId || pref.leadId, pref]));
-  res.json([
-    ...members.map((item) => ({ ...item, type: 'member', preferences: prefMap.get(item.id) || null })),
-    ...leads.map((item) => ({ ...item, type: 'lead', preferences: prefMap.get(item.id) || null })),
-  ]);
-};
-
-const updateContactPreference = async (req, res) => {
-  const gymId = getGymId(req);
-  const { type, id } = req.params;
-  if (!['member', 'lead'].includes(type)) return res.status(400).json({ message: 'Contact type must be member or lead.' });
-  const model = type === 'member' ? prisma.member : prisma.lead;
-  const contact = await model.findFirst({ where: { id, gymId, ...(req.user.branchId ? { branchId: req.user.branchId } : {}) }, select: { id: true } });
-  if (!contact) return res.status(404).json({ message: 'Contact not found in this gym.' });
-  const { emailOptIn, whatsappOptIn, consentSource } = req.body;
-  if (typeof emailOptIn !== 'boolean' || typeof whatsappOptIn !== 'boolean') return res.status(400).json({ message: 'Choose email and WhatsApp consent explicitly.' });
-  if ((emailOptIn || whatsappOptIn) && !String(consentSource || '').trim()) return res.status(400).json({ message: 'Record where consent was obtained before enabling a channel.' });
-  const key = type === 'member' ? { memberId: id } : { leadId: id };
-  const preference = await prisma.communicationPreference.upsert({
-    where: key,
-    create: { gymId, ...key, emailOptIn, whatsappOptIn, consentSource: String(consentSource || '').slice(0, 200), consentedAt: emailOptIn || whatsappOptIn ? new Date() : null, optedOutAt: !emailOptIn && !whatsappOptIn ? new Date() : null },
-    update: { emailOptIn, whatsappOptIn, consentSource: String(consentSource || '').slice(0, 200), consentedAt: emailOptIn || whatsappOptIn ? new Date() : null, optedOutAt: !emailOptIn && !whatsappOptIn ? new Date() : null },
+async function getRecipients(req, res) {
+  const audience = audienceSchema.safeParse(req.query.audience);
+  if (!audience.success) return res.status(400).json({ message: 'Choose members or staff.' });
+  const search = String(req.query.search || '').trim().slice(0, 100);
+  const recipients = await prisma.user.findMany({
+    where: { ...recipientScope(req, audience.data), ...(search && { name: { contains: search, mode: 'insensitive' } }) },
+    orderBy: [{ name: 'asc' }, { id: 'asc' }],
+    take: 50,
+    select: { id: true, name: true },
   });
-  res.json(preference);
-};
+  res.json(recipients);
+}
 
-const sendTestEmail = async (req, res) => {
-  if (!req.user.email) return res.status(400).json({ message: 'Your staff account needs an email address to receive a test.' });
-  const result = await sendEmail({ email: req.user.email, subject: 'Gym CRM email connection test', text: 'Your Gym CRM SMTP connection is working.', html: '<p>Your Gym CRM SMTP connection is working.</p>' });
-  res.json({ ...result, recipient: req.user.email });
-};
+const sendSchema = z.object({
+  audience: audienceSchema,
+  recipientId: z.string().min(1).max(150).optional(),
+  subject: z.string().trim().min(1).max(200),
+  body: z.string().trim().min(1).max(2000),
+});
 
-const getMessages = async (req, res) => {
-  const gymId = getGymId(req);
-  const status = req.query.status;
-  const messages = await prisma.communicationMessage.findMany({ where: { gymId, ...(status ? { status: String(status) } : {}), ...(req.user.branchId ? { OR: [{ member: { branchId: req.user.branchId } }, { lead: { branchId: req.user.branchId } }, { memberId: null, leadId: null }] } : {}) }, orderBy: { createdAt: 'desc' }, take: 100 });
-  res.json(messages);
-};
+async function sendReminder(req, res) {
+  const parsed = sendSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ message: parsed.error.issues[0].message });
+  const { audience, recipientId, subject, body } = parsed.data;
+  const recipients = await prisma.user.findMany({
+    where: { ...recipientScope(req, audience), ...(recipientId && { id: recipientId }) },
+    select: { id: true, name: true },
+  });
+  if (!recipients.length) return res.status(404).json({ message: 'No active recipients match this selection.' });
+  const count = await deliverReminder({ ...scopeOf(req), recipients, subject, body, dedupeKey: randomUUID() });
+  res.status(201).json({ count });
+}
 
-module.exports = { getSettings, updateRule, getContacts, updateContactPreference, sendTestEmail, getMessages };
+module.exports = { getSettings, updateRule, getRecipients, sendReminder };

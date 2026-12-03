@@ -1,5 +1,6 @@
 node_modules/
 .env
+deploy/owner/state/
 *.log
 .DS_Store
 nul

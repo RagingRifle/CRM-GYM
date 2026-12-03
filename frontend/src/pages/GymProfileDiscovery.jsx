@@ -205,30 +205,19 @@ export default function GymProfileDiscovery() {
 
   if (loading) {
     return (
-      <div style={{ padding: '40px', textAlign: 'center', color: '#A39686' }}>
-        <div style={{ fontSize: '18px', fontWeight: '600', color: '#FEDF1E' }}>Loading Gym Discovery Profile...</div>
+      <div style={{ padding: '40px', textAlign: 'center', color: 'var(--admin-muted)' }}>
+        <div style={{ fontSize: '18px', fontWeight: '600', color: 'var(--admin-focus)' }}>Loading Gym Discovery Profile...</div>
       </div>
     );
   }
 
   return (
-    <div style={{ padding: '24px', maxWidth: '1200px', margin: '0 auto', color: '#FFFFFF' }}>
+    <div style={{ color: 'var(--admin-ink)' }}>
       {/* Header Banner */}
-      <div style={{
-        background: 'linear-gradient(135deg, #2D251C 0%, #1A150F 100%)',
-        padding: '24px',
-        borderRadius: '16px',
-        border: '1px solid #3A3025',
-        marginBottom: '24px',
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        flexWrap: 'wrap',
-        gap: '16px'
-      }}>
+      <div className="page-header">
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <h1 style={{ fontSize: '24px', fontWeight: 'bold', margin: 0, color: '#FFFFFF' }}>
+            <h1 style={{ fontSize: '24px', fontWeight: 'bold', margin: 0, color: 'var(--admin-ink)' }}>
               FitPass Partner Gym Social Profile
             </h1>
             <span style={{
@@ -243,7 +232,7 @@ export default function GymProfileDiscovery() {
               ● Status: {profile.status || 'Pending Review'}
             </span>
           </div>
-          <p style={{ color: '#A39686', fontSize: '14px', marginTop: '6px', marginBottom: 0 }}>
+          <p style={{ color: 'var(--admin-muted)', fontSize: '14px', marginTop: '6px', marginBottom: 0 }}>
             Showcase your gym to thousands of FitPass members, post gym highlights, and manage amenities.
           </p>
         </div>
@@ -258,8 +247,8 @@ export default function GymProfileDiscovery() {
               fontWeight: 'bold',
               cursor: 'pointer',
               border: 'none',
-              background: activeTab === 'profile' ? '#FEDF1E' : '#3A3025',
-              color: activeTab === 'profile' ? '#231D14' : '#A39686'
+              background: activeTab === 'profile' ? '#FEDF1E' : 'var(--admin-line)',
+              color: activeTab === 'profile' ? '#231D14' : 'var(--admin-muted)'
             }}
           >
              Gym Profile Details
@@ -272,8 +261,8 @@ export default function GymProfileDiscovery() {
               fontWeight: 'bold',
               cursor: 'pointer',
               border: 'none',
-              background: activeTab === 'posts' ? '#FEDF1E' : '#3A3025',
-              color: activeTab === 'posts' ? '#231D14' : '#A39686'
+              background: activeTab === 'posts' ? '#FEDF1E' : 'var(--admin-line)',
+              color: activeTab === 'posts' ? '#231D14' : 'var(--admin-muted)'
             }}
           >
              Social Posts ({posts.length})
@@ -289,10 +278,10 @@ export default function GymProfileDiscovery() {
           borderRadius: '12px',
           padding: '16px',
           marginBottom: '24px',
-          color: '#FF8A80'
+          color: '#9e2931'
         }}>
           <strong> Profile Rejection Notice:</strong> {profile.rejectionReason}
-          <div style={{ fontSize: '12px', color: '#A39686', marginTop: '4px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--admin-muted)', marginTop: '4px' }}>
             Please make the necessary edits below and click "Save & Submit Profile for Review".
           </div>
         </div>
@@ -306,7 +295,7 @@ export default function GymProfileDiscovery() {
           marginBottom: '20px',
           background: message.type === 'success' ? 'rgba(46, 125, 50, 0.2)' : 'rgba(198, 40, 40, 0.2)',
           border: `1px solid ${message.type === 'success' ? '#2E7D32' : '#C62828'}`,
-          color: message.type === 'success' ? '#81C784' : '#FF8A80'
+          color: message.type === 'success' ? '#24653a' : '#9e2931'
         }}>
           {message.text}
         </div>
@@ -318,17 +307,17 @@ export default function GymProfileDiscovery() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px' }}>
             
             {/* Visual Branding Section */}
-            <div style={{ background: '#2D251C', padding: '20px', borderRadius: '12px', border: '1px solid #3A3025' }}>
-              <h3 style={{ fontSize: '16px', color: '#FEDF1E', marginBottom: '16px' }}> Visual Branding & Covers</h3>
+            <div style={{ background: 'var(--admin-surface)', padding: '20px', borderRadius: '12px', border: '1px solid var(--admin-line)' }}>
+              <h3 style={{ fontSize: '16px', color: 'var(--admin-focus)', marginBottom: '16px' }}> Visual Branding & Covers</h3>
               
               <div style={{ marginBottom: '14px' }}>
-                <label style={{ display: 'block', fontSize: '13px', color: '#A39686', marginBottom: '6px' }}>Cover Image URL (Hero Banner)</label>
+                <label style={{ display: 'block', fontSize: '13px', color: 'var(--admin-muted)', marginBottom: '6px' }}>Cover Image URL (Hero Banner)</label>
                 <input
                   type="text"
                   value={profile.coverImageUrl}
                   onChange={e => setProfile({ ...profile, coverImageUrl: e.target.value })}
                   placeholder="https://images.unsplash.com/..."
-                  style={{ width: '100%', padding: '10px', borderRadius: '6px', background: '#231D14', border: '1px solid #3A3025', color: '#FFF' }}
+                  style={{ width: '100%', padding: '10px', borderRadius: '6px', background: 'var(--admin-surface)', border: '1px solid var(--admin-line)', color: 'var(--admin-ink)' }}
                 />
                 {profile.coverImageUrl && (
                   <img src={profile.coverImageUrl} alt="Cover Preview" style={{ width: '100%', height: '120px', objectFit: 'cover', borderRadius: '8px', marginTop: '8px' }} />
@@ -336,13 +325,13 @@ export default function GymProfileDiscovery() {
               </div>
 
               <div style={{ marginBottom: '14px' }}>
-                <label style={{ display: 'block', fontSize: '13px', color: '#A39686', marginBottom: '6px' }}>Gym Logo URL</label>
+                <label style={{ display: 'block', fontSize: '13px', color: 'var(--admin-muted)', marginBottom: '6px' }}>Gym Logo URL</label>
                 <input
                   type="text"
                   value={profile.logoUrl}
                   onChange={e => setProfile({ ...profile, logoUrl: e.target.value })}
                   placeholder="https://images.unsplash.com/..."
-                  style={{ width: '100%', padding: '10px', borderRadius: '6px', background: '#231D14', border: '1px solid #3A3025', color: '#FFF' }}
+                  style={{ width: '100%', padding: '10px', borderRadius: '6px', background: 'var(--admin-surface)', border: '1px solid var(--admin-line)', color: 'var(--admin-ink)' }}
                 />
                 {profile.logoUrl && (
                   <img src={profile.logoUrl} alt="Logo Preview" style={{ width: '60px', height: '60px', borderRadius: '50%', objectFit: 'cover', marginTop: '8px', border: '2px solid #FEDF1E' }} />
@@ -350,148 +339,148 @@ export default function GymProfileDiscovery() {
               </div>
 
               <div style={{ marginBottom: '14px' }}>
-                <label style={{ display: 'block', fontSize: '13px', color: '#A39686', marginBottom: '6px' }}>Short Description (Cards Preview)</label>
+                <label style={{ display: 'block', fontSize: '13px', color: 'var(--admin-muted)', marginBottom: '6px' }}>Short Description (Cards Preview)</label>
                 <input
                   type="text"
                   value={profile.shortDescription}
                   onChange={e => setProfile({ ...profile, shortDescription: e.target.value })}
                   placeholder="e.g. Modern high-intensity training gym with cardio zone"
-                  style={{ width: '100%', padding: '10px', borderRadius: '6px', background: '#231D14', border: '1px solid #3A3025', color: '#FFF' }}
+                  style={{ width: '100%', padding: '10px', borderRadius: '6px', background: 'var(--admin-surface)', border: '1px solid var(--admin-line)', color: 'var(--admin-ink)' }}
                 />
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '13px', color: '#A39686', marginBottom: '6px' }}>Full Overview & History</label>
+                <label style={{ display: 'block', fontSize: '13px', color: 'var(--admin-muted)', marginBottom: '6px' }}>Full Overview & History</label>
                 <textarea
                   rows={4}
                   value={profile.description}
                   onChange={e => setProfile({ ...profile, description: e.target.value })}
                   placeholder="Detail your trainers, special programs, culture, and achievements..."
-                  style={{ width: '100%', padding: '10px', borderRadius: '6px', background: '#231D14', border: '1px solid #3A3025', color: '#FFF' }}
+                  style={{ width: '100%', padding: '10px', borderRadius: '6px', background: 'var(--admin-surface)', border: '1px solid var(--admin-line)', color: 'var(--admin-ink)' }}
                 />
               </div>
             </div>
 
             {/* Contact & Location Section */}
-            <div style={{ background: '#2D251C', padding: '20px', borderRadius: '12px', border: '1px solid #3A3025' }}>
-              <h3 style={{ fontSize: '16px', color: '#FEDF1E', marginBottom: '16px' }}> Contact & Map Location</h3>
+            <div style={{ background: 'var(--admin-surface)', padding: '20px', borderRadius: '12px', border: '1px solid var(--admin-line)' }}>
+              <h3 style={{ fontSize: '16px', color: 'var(--admin-focus)', marginBottom: '16px' }}> Contact & Map Location</h3>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '14px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '13px', color: '#A39686', marginBottom: '6px' }}>Owner Name</label>
+                  <label style={{ display: 'block', fontSize: '13px', color: 'var(--admin-muted)', marginBottom: '6px' }}>Owner Name</label>
                   <input
                     type="text"
                     value={profile.ownerName}
                     onChange={e => setProfile({ ...profile, ownerName: e.target.value })}
-                    style={{ width: '100%', padding: '10px', borderRadius: '6px', background: '#231D14', border: '1px solid #3A3025', color: '#FFF' }}
+                    style={{ width: '100%', padding: '10px', borderRadius: '6px', background: 'var(--admin-surface)', border: '1px solid var(--admin-line)', color: 'var(--admin-ink)' }}
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '13px', color: '#A39686', marginBottom: '6px' }}>Contact Phone</label>
+                  <label style={{ display: 'block', fontSize: '13px', color: 'var(--admin-muted)', marginBottom: '6px' }}>Contact Phone</label>
                   <input
                     type="text"
                     value={profile.contactNumber}
                     onChange={e => setProfile({ ...profile, contactNumber: e.target.value })}
-                    style={{ width: '100%', padding: '10px', borderRadius: '6px', background: '#231D14', border: '1px solid #3A3025', color: '#FFF' }}
+                    style={{ width: '100%', padding: '10px', borderRadius: '6px', background: 'var(--admin-surface)', border: '1px solid var(--admin-line)', color: 'var(--admin-ink)' }}
                   />
                 </div>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '14px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '13px', color: '#A39686', marginBottom: '6px' }}>Public Email</label>
+                  <label style={{ display: 'block', fontSize: '13px', color: 'var(--admin-muted)', marginBottom: '6px' }}>Public Email</label>
                   <input
                     type="email"
                     value={profile.email}
                     onChange={e => setProfile({ ...profile, email: e.target.value })}
-                    style={{ width: '100%', padding: '10px', borderRadius: '6px', background: '#231D14', border: '1px solid #3A3025', color: '#FFF' }}
+                    style={{ width: '100%', padding: '10px', borderRadius: '6px', background: 'var(--admin-surface)', border: '1px solid var(--admin-line)', color: 'var(--admin-ink)' }}
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '13px', color: '#A39686', marginBottom: '6px' }}>City</label>
+                  <label style={{ display: 'block', fontSize: '13px', color: 'var(--admin-muted)', marginBottom: '6px' }}>City</label>
                   <input
                     type="text"
                     value={profile.city}
                     onChange={e => setProfile({ ...profile, city: e.target.value })}
-                    style={{ width: '100%', padding: '10px', borderRadius: '6px', background: '#231D14', border: '1px solid #3A3025', color: '#FFF' }}
+                    style={{ width: '100%', padding: '10px', borderRadius: '6px', background: 'var(--admin-surface)', border: '1px solid var(--admin-line)', color: 'var(--admin-ink)' }}
                   />
                 </div>
               </div>
 
               <div style={{ marginBottom: '14px' }}>
-                <label style={{ display: 'block', fontSize: '13px', color: '#A39686', marginBottom: '6px' }}>Address</label>
+                <label style={{ display: 'block', fontSize: '13px', color: 'var(--admin-muted)', marginBottom: '6px' }}>Address</label>
                 <input
                   type="text"
                   value={profile.address}
                   onChange={e => setProfile({ ...profile, address: e.target.value })}
-                  style={{ width: '100%', padding: '10px', borderRadius: '6px', background: '#231D14', border: '1px solid #3A3025', color: '#FFF' }}
+                  style={{ width: '100%', padding: '10px', borderRadius: '6px', background: 'var(--admin-surface)', border: '1px solid var(--admin-line)', color: 'var(--admin-ink)' }}
                 />
               </div>
 
               <div style={{ marginBottom: '14px' }}>
-                <label style={{ display: 'block', fontSize: '13px', color: '#A39686', marginBottom: '6px' }}>Google Maps Share Link</label>
+                <label style={{ display: 'block', fontSize: '13px', color: 'var(--admin-muted)', marginBottom: '6px' }}>Google Maps Share Link</label>
                 <input
                   type="text"
                   value={profile.googleMapsUrl}
                   onChange={e => setProfile({ ...profile, googleMapsUrl: e.target.value })}
                   placeholder="https://maps.google.com/?q=..."
-                  style={{ width: '100%', padding: '10px', borderRadius: '6px', background: '#231D14', border: '1px solid #3A3025', color: '#FFF' }}
+                  style={{ width: '100%', padding: '10px', borderRadius: '6px', background: 'var(--admin-surface)', border: '1px solid var(--admin-line)', color: 'var(--admin-ink)' }}
                 />
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', color: '#A39686', marginBottom: '4px' }}>Latitude (GPS)</label>
+                  <label style={{ display: 'block', fontSize: '12px', color: 'var(--admin-muted)', marginBottom: '4px' }}>Latitude (GPS)</label>
                   <input
                     type="number"
                     step="any"
                     value={profile.latitude || ''}
                     onChange={e => setProfile({ ...profile, latitude: e.target.value })}
-                    style={{ width: '100%', padding: '8px', borderRadius: '6px', background: '#231D14', border: '1px solid #3A3025', color: '#FFF' }}
+                    style={{ width: '100%', padding: '8px', borderRadius: '6px', background: 'var(--admin-surface)', border: '1px solid var(--admin-line)', color: 'var(--admin-ink)' }}
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', color: '#A39686', marginBottom: '4px' }}>Longitude (GPS)</label>
+                  <label style={{ display: 'block', fontSize: '12px', color: 'var(--admin-muted)', marginBottom: '4px' }}>Longitude (GPS)</label>
                   <input
                     type="number"
                     step="any"
                     value={profile.longitude || ''}
                     onChange={e => setProfile({ ...profile, longitude: e.target.value })}
-                    style={{ width: '100%', padding: '8px', borderRadius: '6px', background: '#231D14', border: '1px solid #3A3025', color: '#FFF' }}
+                    style={{ width: '100%', padding: '8px', borderRadius: '6px', background: 'var(--admin-surface)', border: '1px solid var(--admin-line)', color: 'var(--admin-ink)' }}
                   />
                 </div>
               </div>
             </div>
 
             {/* Operating Schedule & Badges */}
-            <div style={{ background: '#2D251C', padding: '20px', borderRadius: '12px', border: '1px solid #3A3025' }}>
-              <h3 style={{ fontSize: '16px', color: '#FEDF1E', marginBottom: '16px' }}> Operating Schedule & Badges</h3>
+            <div style={{ background: 'var(--admin-surface)', padding: '20px', borderRadius: '12px', border: '1px solid var(--admin-line)' }}>
+              <h3 style={{ fontSize: '16px', color: 'var(--admin-focus)', marginBottom: '16px' }}> Operating Schedule & Badges</h3>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '16px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '13px', color: '#A39686', marginBottom: '6px' }}>Opening Time</label>
+                  <label style={{ display: 'block', fontSize: '13px', color: 'var(--admin-muted)', marginBottom: '6px' }}>Opening Time</label>
                   <input
                     type="text"
                     value={profile.openingTime}
                     onChange={e => setProfile({ ...profile, openingTime: e.target.value })}
                     placeholder="06:00 AM"
-                    style={{ width: '100%', padding: '10px', borderRadius: '6px', background: '#231D14', border: '1px solid #3A3025', color: '#FFF' }}
+                    style={{ width: '100%', padding: '10px', borderRadius: '6px', background: 'var(--admin-surface)', border: '1px solid var(--admin-line)', color: 'var(--admin-ink)' }}
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '13px', color: '#A39686', marginBottom: '6px' }}>Closing Time</label>
+                  <label style={{ display: 'block', fontSize: '13px', color: 'var(--admin-muted)', marginBottom: '6px' }}>Closing Time</label>
                   <input
                     type="text"
                     value={profile.closingTime}
                     onChange={e => setProfile({ ...profile, closingTime: e.target.value })}
                     placeholder="10:00 PM"
-                    style={{ width: '100%', padding: '10px', borderRadius: '6px', background: '#231D14', border: '1px solid #3A3025', color: '#FFF' }}
+                    style={{ width: '100%', padding: '10px', borderRadius: '6px', background: 'var(--admin-surface)', border: '1px solid var(--admin-line)', color: 'var(--admin-ink)' }}
                   />
                 </div>
               </div>
 
               <div style={{ marginBottom: '16px' }}>
-                <label style={{ display: 'block', fontSize: '13px', color: '#A39686', marginBottom: '8px' }}>Key Facilities (Badges)</label>
+                <label style={{ display: 'block', fontSize: '13px', color: 'var(--admin-muted)', marginBottom: '8px' }}>Key Facilities (Badges)</label>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
                   {[
                     { key: 'isAc', label: ' Air Conditioned' },
@@ -502,7 +491,7 @@ export default function GymProfileDiscovery() {
                     { key: 'hasGroupClasses', label: ' Group Classes' },
                     { key: 'isWomenFriendly', label: ' Women Friendly' }
                   ].map(badge => (
-                    <label key={badge.key} style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13px', background: '#231D14', padding: '8px', borderRadius: '6px' }}>
+                    <label key={badge.key} style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13px', background: 'var(--admin-surface)', padding: '8px', borderRadius: '6px' }}>
                       <input
                         type="checkbox"
                         checked={Boolean(profile[badge.key])}
@@ -516,12 +505,12 @@ export default function GymProfileDiscovery() {
             </div>
 
             {/* Amenities & Equipment Checklist */}
-            <div style={{ background: '#2D251C', padding: '20px', borderRadius: '12px', border: '1px solid #3A3025', gridColumn: '1 / -1' }}>
-              <h3 style={{ fontSize: '16px', color: '#FEDF1E', marginBottom: '16px' }}> Detailed Amenities & Equipment Checklist</h3>
+            <div style={{ background: 'var(--admin-surface)', padding: '20px', borderRadius: '12px', border: '1px solid var(--admin-line)', gridColumn: '1 / -1' }}>
+              <h3 style={{ fontSize: '16px', color: 'var(--admin-focus)', marginBottom: '16px' }}> Detailed Amenities & Equipment Checklist</h3>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
                 <div>
-                  <h4 style={{ fontSize: '14px', color: '#A39686', marginBottom: '10px' }}>Select Amenities:</h4>
+                  <h4 style={{ fontSize: '14px', color: 'var(--admin-muted)', marginBottom: '10px' }}>Select Amenities:</h4>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                     {availableAmenities.map(item => {
                       const isSelected = profile.amenities.includes(item);
@@ -537,7 +526,7 @@ export default function GymProfileDiscovery() {
                             border: 'none',
                             cursor: 'pointer',
                             background: isSelected ? '#FEDF1E' : '#231D14',
-                            color: isSelected ? '#231D14' : '#A39686',
+                            color: isSelected ? '#231D14' : 'var(--admin-muted)',
                             fontWeight: isSelected ? 'bold' : 'normal'
                           }}
                         >
@@ -549,7 +538,7 @@ export default function GymProfileDiscovery() {
                 </div>
 
                 <div>
-                  <h4 style={{ fontSize: '14px', color: '#A39686', marginBottom: '10px' }}>Select Equipment Available:</h4>
+                  <h4 style={{ fontSize: '14px', color: 'var(--admin-muted)', marginBottom: '10px' }}>Select Equipment Available:</h4>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                     {availableEquipments.map(item => {
                       const isSelected = profile.equipments.includes(item);
@@ -565,7 +554,7 @@ export default function GymProfileDiscovery() {
                             border: 'none',
                             cursor: 'pointer',
                             background: isSelected ? '#FEDF1E' : '#231D14',
-                            color: isSelected ? '#231D14' : '#A39686',
+                            color: isSelected ? '#231D14' : 'var(--admin-muted)',
                             fontWeight: isSelected ? 'bold' : 'normal'
                           }}
                         >
@@ -605,7 +594,7 @@ export default function GymProfileDiscovery() {
       {activeTab === 'posts' && (
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-            <h2 style={{ fontSize: '20px', color: '#FFF' }}>Manage Gym Highlights & Posts</h2>
+            <h2 style={{ fontSize: '20px', color: 'var(--admin-ink)' }}>Manage Gym Highlights & Posts</h2>
             <button
               onClick={openCreatePostModal}
               style={{
@@ -623,17 +612,17 @@ export default function GymProfileDiscovery() {
           </div>
 
           {posts.length === 0 ? (
-            <div style={{ padding: '40px', textAlign: 'center', background: '#2D251C', borderRadius: '12px', color: '#A39686' }}>
+            <div style={{ padding: '40px', textAlign: 'center', background: 'var(--admin-surface)', borderRadius: '12px', color: 'var(--admin-muted)' }}>
               No social posts created yet. Click "+ Create New Post" to showcase your gym workouts and facility!
             </div>
           ) : (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '20px' }}>
               {posts.map(post => (
-                <div key={post.id} style={{ background: '#2D251C', borderRadius: '12px', overflow: 'hidden', border: '1px solid #3A3025' }}>
+                <div key={post.id} style={{ background: 'var(--admin-surface)', borderRadius: '12px', overflow: 'hidden', border: '1px solid var(--admin-line)' }}>
                   {post.images && post.images.length > 0 ? (
                     <img src={post.images[0]} alt={post.title} style={{ width: '100%', height: '180px', objectFit: 'cover' }} />
                   ) : (
-                    <div style={{ width: '100%', height: '180px', background: '#1A150F', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#6D6154' }}>
+                    <div style={{ width: '100%', height: '180px', background: 'var(--admin-tint)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--admin-muted)' }}>
                       No Media Image
                     </div>
                   )}
@@ -651,26 +640,26 @@ export default function GymProfileDiscovery() {
                       </span>
                     </div>
 
-                    <p style={{ fontSize: '13px', color: '#A39686', marginBottom: '12px' }}>{post.caption}</p>
+                    <p style={{ fontSize: '13px', color: 'var(--admin-muted)', marginBottom: '12px' }}>{post.caption}</p>
 
                     {post.rejectionReason && (
-                      <div style={{ fontSize: '12px', color: '#FF8A80', background: 'rgba(198,40,40,0.1)', padding: '6px 10px', borderRadius: '6px', marginBottom: '12px' }}>
+                      <div style={{ fontSize: '12px', color: '#9e2931', background: 'rgba(198,40,40,0.1)', padding: '6px 10px', borderRadius: '6px', marginBottom: '12px' }}>
                         Rejection reason: {post.rejectionReason}
                       </div>
                     )}
 
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px', color: '#6D6154' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px', color: 'var(--admin-muted)' }}>
                       <span> {post.images?.length || 0} Photos</span>
                       <div style={{ display: 'flex', gap: '8px' }}>
                         <button
                           onClick={() => openEditPostModal(post)}
-                          style={{ padding: '4px 10px', background: '#3A3025', border: 'none', color: '#FFF', borderRadius: '4px', cursor: 'pointer' }}
+                          style={{ padding: '4px 10px', background: 'var(--admin-line)', border: 'none', color: 'var(--admin-ink)', borderRadius: '4px', cursor: 'pointer' }}
                         >
                           Edit
                         </button>
                         <button
                           onClick={() => handleDeletePost(post.id)}
-                          style={{ padding: '4px 10px', background: 'rgba(198,40,40,0.3)', border: 'none', color: '#FF8A80', borderRadius: '4px', cursor: 'pointer' }}
+                          style={{ padding: '4px 10px', background: 'rgba(198,40,40,0.3)', border: 'none', color: '#9e2931', borderRadius: '4px', cursor: 'pointer' }}
                         >
                           Delete
                         </button>
@@ -697,56 +686,56 @@ export default function GymProfileDiscovery() {
           padding: '16px'
         }}>
           <div style={{
-            background: '#2D251C',
+            background: 'var(--admin-surface)',
             width: '100%',
             maxWidth: '600px',
             borderRadius: '16px',
             padding: '24px',
-            border: '1px solid #3A3025',
+            border: '1px solid var(--admin-line)',
             maxHeight: '90vh',
             overflowY: 'auto'
           }}>
-            <h2 style={{ fontSize: '20px', color: '#FEDF1E', marginBottom: '16px' }}>
+            <h2 style={{ fontSize: '20px', color: 'var(--admin-focus)', marginBottom: '16px' }}>
               {editingPostId ? 'Edit Gym Post' : 'Create New Gym Post'}
             </h2>
 
             <form onSubmit={handlePostSubmit}>
               <div style={{ marginBottom: '14px' }}>
-                <label style={{ display: 'block', fontSize: '13px', color: '#A39686', marginBottom: '6px' }}>Post Title *</label>
+                <label style={{ display: 'block', fontSize: '13px', color: 'var(--admin-muted)', marginBottom: '6px' }}>Post Title *</label>
                 <input
                   type="text"
                   required
                   value={postForm.title}
                   onChange={e => setPostForm({ ...postForm, title: e.target.value })}
                   placeholder="e.g. New Heavy Resistance Zone Launched!"
-                  style={{ width: '100%', padding: '10px', borderRadius: '6px', background: '#231D14', border: '1px solid #3A3025', color: '#FFF' }}
+                  style={{ width: '100%', padding: '10px', borderRadius: '6px', background: 'var(--admin-surface)', border: '1px solid var(--admin-line)', color: 'var(--admin-ink)' }}
                 />
               </div>
 
               <div style={{ marginBottom: '14px' }}>
-                <label style={{ display: 'block', fontSize: '13px', color: '#A39686', marginBottom: '6px' }}>Short Caption</label>
+                <label style={{ display: 'block', fontSize: '13px', color: 'var(--admin-muted)', marginBottom: '6px' }}>Short Caption</label>
                 <input
                   type="text"
                   value={postForm.caption}
                   onChange={e => setPostForm({ ...postForm, caption: e.target.value })}
                   placeholder="e.g. High intensity leg press session"
-                  style={{ width: '100%', padding: '10px', borderRadius: '6px', background: '#231D14', border: '1px solid #3A3025', color: '#FFF' }}
+                  style={{ width: '100%', padding: '10px', borderRadius: '6px', background: 'var(--admin-surface)', border: '1px solid var(--admin-line)', color: 'var(--admin-ink)' }}
                 />
               </div>
 
               <div style={{ marginBottom: '14px' }}>
-                <label style={{ display: 'block', fontSize: '13px', color: '#A39686', marginBottom: '6px' }}>Full Description</label>
+                <label style={{ display: 'block', fontSize: '13px', color: 'var(--admin-muted)', marginBottom: '6px' }}>Full Description</label>
                 <textarea
                   rows={3}
                   value={postForm.description}
                   onChange={e => setPostForm({ ...postForm, description: e.target.value })}
                   placeholder="Describe the highlight in detail..."
-                  style={{ width: '100%', padding: '10px', borderRadius: '6px', background: '#231D14', border: '1px solid #3A3025', color: '#FFF' }}
+                  style={{ width: '100%', padding: '10px', borderRadius: '6px', background: 'var(--admin-surface)', border: '1px solid var(--admin-line)', color: 'var(--admin-ink)' }}
                 />
               </div>
 
               <div style={{ marginBottom: '16px' }}>
-                <label style={{ display: 'block', fontSize: '13px', color: '#A39686', marginBottom: '8px' }}>Image URLs Carousel (Max 5)</label>
+                <label style={{ display: 'block', fontSize: '13px', color: 'var(--admin-muted)', marginBottom: '8px' }}>Image URLs Carousel (Max 5)</label>
                 {postForm.images.map((imgUrl, idx) => (
                   <div key={idx} style={{ marginBottom: '8px' }}>
                     <input
@@ -754,7 +743,7 @@ export default function GymProfileDiscovery() {
                       value={imgUrl}
                       onChange={e => handlePostImageChange(idx, e.target.value)}
                       placeholder={`Image ${idx + 1} URL (https://...)`}
-                      style={{ width: '100%', padding: '8px', borderRadius: '6px', background: '#231D14', border: '1px solid #3A3025', color: '#FFF', fontSize: '12px' }}
+                      style={{ width: '100%', padding: '8px', borderRadius: '6px', background: 'var(--admin-surface)', border: '1px solid var(--admin-line)', color: 'var(--admin-ink)', fontSize: '12px' }}
                     />
                   </div>
                 ))}
@@ -764,7 +753,7 @@ export default function GymProfileDiscovery() {
                 <button
                   type="button"
                   onClick={() => setShowPostModal(false)}
-                  style={{ padding: '10px 20px', borderRadius: '6px', background: '#3A3025', color: '#FFF', border: 'none', cursor: 'pointer' }}
+                  style={{ padding: '10px 20px', borderRadius: '6px', background: 'var(--admin-line)', color: 'var(--admin-ink)', border: 'none', cursor: 'pointer' }}
                 >
                   Cancel
                 </button>

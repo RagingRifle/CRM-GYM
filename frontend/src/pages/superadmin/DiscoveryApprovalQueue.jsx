@@ -77,32 +77,21 @@ export default function DiscoveryApprovalQueue() {
 
   if (loading) {
     return (
-      <div style={{ padding: '40px', textAlign: 'center', color: '#A39686' }}>
-        <div style={{ fontSize: '18px', color: '#FEDF1E', fontWeight: 'bold' }}>Loading FitPass Approval Queue...</div>
+      <div style={{ padding: '40px', textAlign: 'center', color: 'var(--admin-muted)' }}>
+        <div style={{ fontSize: '18px', color: 'var(--admin-focus)', fontWeight: 'bold' }}>Loading FitPass Approval Queue...</div>
       </div>
     );
   }
 
   return (
-    <div style={{ padding: '24px', maxWidth: '1200px', margin: '0 auto', color: '#FFFFFF' }}>
+    <div style={{ color: 'var(--admin-ink)' }}>
       {/* Header */}
-      <div style={{
-        background: 'linear-gradient(135deg, #2D251C 0%, #1A150F 100%)',
-        padding: '24px',
-        borderRadius: '16px',
-        border: '1px solid #3A3025',
-        marginBottom: '24px',
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        flexWrap: 'wrap',
-        gap: '16px'
-      }}>
+      <div className="page-header">
         <div>
-          <h1 style={{ fontSize: '24px', fontWeight: 'bold', margin: 0, color: '#FFF8ED' }}>
+          <h1 style={{ fontSize: '24px', fontWeight: 'bold', margin: 0, color: 'var(--admin-ink)' }}>
              FitPass Discovery Approval Queue
           </h1>
-          <p style={{ color: '#A39686', fontSize: '14px', marginTop: '6px', marginBottom: 0 }}>
+          <p style={{ color: 'var(--admin-muted)', fontSize: '14px', marginTop: '6px', marginBottom: 0 }}>
             Review pending partner gym profiles and social posts before they go live to all FitPass members.
           </p>
         </div>
@@ -116,8 +105,8 @@ export default function DiscoveryApprovalQueue() {
               fontWeight: 'bold',
               border: 'none',
               cursor: 'pointer',
-              background: activeSubTab === 'profiles' ? '#FEDF1E' : '#3A3025',
-              color: activeSubTab === 'profiles' ? '#231D14' : '#A39686'
+              background: activeSubTab === 'profiles' ? '#FEDF1E' : 'var(--admin-line)',
+              color: activeSubTab === 'profiles' ? '#231D14' : 'var(--admin-muted)'
             }}
           >
              Pending Profiles ({queue.profiles.length})
@@ -131,8 +120,8 @@ export default function DiscoveryApprovalQueue() {
               fontWeight: 'bold',
               border: 'none',
               cursor: 'pointer',
-              background: activeSubTab === 'posts' ? '#FEDF1E' : '#3A3025',
-              color: activeSubTab === 'posts' ? '#231D14' : '#A39686'
+              background: activeSubTab === 'posts' ? '#FEDF1E' : 'var(--admin-line)',
+              color: activeSubTab === 'posts' ? '#231D14' : 'var(--admin-muted)'
             }}
           >
              Pending Posts ({queue.posts.length})
@@ -144,17 +133,17 @@ export default function DiscoveryApprovalQueue() {
       {activeSubTab === 'profiles' && (
         <div>
           {queue.profiles.length === 0 ? (
-            <div style={{ padding: '40px', textAlign: 'center', background: '#2D251C', borderRadius: '12px', color: '#81C784' }}>
+            <div style={{ padding: '40px', textAlign: 'center', background: 'var(--admin-surface)', borderRadius: '12px', color: '#24653a' }}>
               <Check size={16} /> All partner gym profiles are reviewed and approved! No pending profiles.
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               {queue.profiles.map(p => (
                 <div key={p.id} style={{
-                  background: '#2D251C',
+                  background: 'var(--admin-surface)',
                   borderRadius: '12px',
                   padding: '20px',
-                  border: '1px solid #3A3025',
+                  border: '1px solid var(--admin-line)',
                   display: 'flex',
                   gap: '20px',
                   flexWrap: 'wrap',
@@ -168,13 +157,13 @@ export default function DiscoveryApprovalQueue() {
                       style={{ width: '64px', height: '64px', borderRadius: '12px', objectFit: 'cover', border: '2px solid #FEDF1E' }}
                     />
                     <div>
-                      <h3 style={{ fontSize: '18px', fontWeight: 'bold', margin: '0 0 4px 0', color: '#FFF' }}>
+                      <h3 style={{ fontSize: '18px', fontWeight: 'bold', margin: '0 0 4px 0', color: 'var(--admin-ink)' }}>
                         {p.gym?.name}
                       </h3>
-                      <div style={{ fontSize: '13px', color: '#A39686' }}>
+                      <div style={{ fontSize: '13px', color: 'var(--admin-muted)' }}>
                          {p.city || 'Chennai'} | {p.address} | Owner: {p.ownerName || 'N/A'}
                       </div>
-                      <div style={{ fontSize: '13px', color: '#FEDF1E', marginTop: '4px' }}>
+                      <div style={{ fontSize: '13px', color: 'var(--admin-focus)', marginTop: '4px' }}>
                         Hours: {p.openingTime} - {p.closingTime}
                       </div>
                     </div>
@@ -187,7 +176,7 @@ export default function DiscoveryApprovalQueue() {
                         padding: '10px 20px',
                         borderRadius: '6px',
                         background: '#2E7D32',
-                        color: '#FFF',
+                        color: '#FFFFFF',
                         fontWeight: 'bold',
                         border: 'none',
                         cursor: 'pointer'
@@ -201,7 +190,7 @@ export default function DiscoveryApprovalQueue() {
                         padding: '10px 20px',
                         borderRadius: '6px',
                         background: '#C62828',
-                        color: '#FFF',
+                        color: '#FFFFFF',
                         fontWeight: 'bold',
                         border: 'none',
                         cursor: 'pointer'
@@ -221,33 +210,33 @@ export default function DiscoveryApprovalQueue() {
       {activeSubTab === 'posts' && (
         <div>
           {queue.posts.length === 0 ? (
-            <div style={{ padding: '40px', textAlign: 'center', background: '#2D251C', borderRadius: '12px', color: '#81C784' }}>
+            <div style={{ padding: '40px', textAlign: 'center', background: 'var(--admin-surface)', borderRadius: '12px', color: '#24653a' }}>
               <Check size={16} /> All gym social posts are reviewed! No pending posts.
             </div>
           ) : (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '20px' }}>
               {queue.posts.map(post => (
-                <div key={post.id} style={{ background: '#2D251C', borderRadius: '12px', border: '1px solid #3A3025', overflow: 'hidden' }}>
+                <div key={post.id} style={{ background: 'var(--admin-surface)', borderRadius: '12px', border: '1px solid var(--admin-line)', overflow: 'hidden' }}>
                   {post.images && post.images.length > 0 && (
                     <img src={post.images[0]} alt={post.title} style={{ width: '100%', height: '180px', objectFit: 'cover' }} />
                   )}
                   <div style={{ padding: '16px' }}>
-                    <div style={{ fontSize: '12px', color: '#FEDF1E', fontWeight: 'bold', marginBottom: '4px' }}>
+                    <div style={{ fontSize: '12px', color: 'var(--admin-focus)', fontWeight: 'bold', marginBottom: '4px' }}>
                       Gym: {post.gym?.name}
                     </div>
-                    <h3 style={{ fontSize: '16px', fontWeight: 'bold', margin: '0 0 6px 0', color: '#FFF' }}>{post.title}</h3>
-                    <p style={{ fontSize: '13px', color: '#A39686', marginBottom: '16px' }}>{post.caption || post.description}</p>
+                    <h3 style={{ fontSize: '16px', fontWeight: 'bold', margin: '0 0 6px 0', color: 'var(--admin-ink)' }}>{post.title}</h3>
+                    <p style={{ fontSize: '13px', color: 'var(--admin-muted)', marginBottom: '16px' }}>{post.caption || post.description}</p>
 
                     <div style={{ display: 'flex', gap: '10px' }}>
                       <button
                         onClick={() => handleApprovePost(post.id)}
-                        style={{ flex: 1, padding: '8px 14px', background: '#2E7D32', color: '#FFF', fontWeight: 'bold', border: 'none', borderRadius: '6px', cursor: 'pointer' }}
+                        style={{ flex: 1, padding: '8px 14px', background: '#2E7D32', color: '#FFFFFF', fontWeight: 'bold', border: 'none', borderRadius: '6px', cursor: 'pointer' }}
                       >
                         <Check size={15} /> Approve Post
                       </button>
                       <button
                         onClick={() => openRejectModal('post', post.id, post.title)}
-                        style={{ flex: 1, padding: '8px 14px', background: '#C62828', color: '#FFF', fontWeight: 'bold', border: 'none', borderRadius: '6px', cursor: 'pointer' }}
+                        style={{ flex: 1, padding: '8px 14px', background: '#C62828', color: '#FFFFFF', fontWeight: 'bold', border: 'none', borderRadius: '6px', cursor: 'pointer' }}
                       >
                         <X size={15} /> Reject
                       </button>
@@ -266,11 +255,11 @@ export default function DiscoveryApprovalQueue() {
           position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
           background: 'rgba(0,0,0,0.75)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999
         }}>
-          <div style={{ background: '#2D251C', padding: '24px', borderRadius: '12px', width: '100%', maxWidth: '480px', border: '1px solid #3A3025' }}>
+          <div style={{ background: 'var(--admin-surface)', padding: '24px', borderRadius: '12px', width: '100%', maxWidth: '480px', border: '1px solid var(--admin-line)' }}>
             <h3 style={{ fontSize: '18px', color: '#FF5252', marginBottom: '12px' }}>
               Reject Submission: {rejectingItem?.name}
             </h3>
-            <p style={{ fontSize: '13px', color: '#A39686', marginBottom: '14px' }}>
+            <p style={{ fontSize: '13px', color: 'var(--admin-muted)', marginBottom: '14px' }}>
               Specify the clear reason for rejection so the gym owner can fix and resubmit:
             </p>
             <form onSubmit={handleConfirmReject}>
@@ -280,20 +269,20 @@ export default function DiscoveryApprovalQueue() {
                 value={rejectionReason}
                 onChange={e => setRejectionReason(e.target.value)}
                 placeholder="e.g. Please upload higher resolution cover photos and update contact number."
-                style={{ width: '100%', padding: '10px', borderRadius: '6px', background: '#231D14', border: '1px solid #3A3025', color: '#FFF', marginBottom: '16px' }}
+                style={{ width: '100%', padding: '10px', borderRadius: '6px', background: 'var(--admin-surface)', border: '1px solid var(--admin-line)', color: 'var(--admin-ink)', marginBottom: '16px' }}
               />
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
                 <button
                   type="button"
                   onClick={() => setShowRejectModal(false)}
-                  style={{ padding: '8px 16px', background: '#3A3025', color: '#FFF', border: 'none', borderRadius: '6px', cursor: 'pointer' }}
+                  style={{ padding: '8px 16px', background: 'var(--admin-line)', color: 'var(--admin-ink)', border: 'none', borderRadius: '6px', cursor: 'pointer' }}
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={processing}
-                  style={{ padding: '8px 16px', background: '#C62828', color: '#FFF', fontWeight: 'bold', border: 'none', borderRadius: '6px', cursor: 'pointer' }}
+                  style={{ padding: '8px 16px', background: '#C62828', color: '#FFFFFF', fontWeight: 'bold', border: 'none', borderRadius: '6px', cursor: 'pointer' }}
                 >
                   {processing ? 'Rejecting...' : 'Confirm Rejection'}
                 </button>

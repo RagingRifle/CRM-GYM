@@ -8,6 +8,7 @@ import {
 } from '@/components/ui/app-icons';
 import { theme } from '@/design-system/theme';
 import { Typography } from '@/components/ui';
+import { useWorkspacePlan } from '@/lib/workspace-plan';
 
 interface HubItem {
   key: string;
@@ -24,6 +25,8 @@ interface HubGroup {
 
 export const H4ManagementHub: React.FC = () => {
   const router = useRouter();
+  const { data: plan } = useWorkspacePlan();
+  const featureForItem: Record<string, string> = { assessments: 'coaching', payroll: 'payroll', reports: 'reporting', analytics: 'reporting' };
 
   const groups: HubGroup[] = [
     {
@@ -89,7 +92,7 @@ export const H4ManagementHub: React.FC = () => {
             {group.title}
           </Typography>
           <View style={styles.grid}>
-            {group.items.map((item) => (
+            {group.items.filter(item => !featureForItem[item.key] || plan?.features.includes(featureForItem[item.key])).map((item) => (
               <TouchableOpacity
                 key={item.key}
                 style={styles.gridItem}

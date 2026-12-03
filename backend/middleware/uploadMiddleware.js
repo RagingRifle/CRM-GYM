@@ -1,11 +1,14 @@
 const multer = require('multer');
 const { CloudinaryStorage } = require('multer-storage-cloudinary');
 const cloudinary = require('../utils/cloudinary');
+const { tenantGymId } = require('../config/tenant');
+
+const uploadRoot = tenantGymId ? `gym_crm/${tenantGymId}` : 'gym_crm';
 
 const storage = new CloudinaryStorage({
   cloudinary: cloudinary,
   params: {
-    folder: 'gym_crm/gym_images',
+    folder: `${uploadRoot}/gym_images`,
     allowed_formats: ['jpg', 'png', 'jpeg', 'webp'],
   },
 });
@@ -15,7 +18,7 @@ const upload = multer({ storage: storage });
 const profileStorage = new CloudinaryStorage({
   cloudinary,
   params: {
-    folder: 'gym_crm/member_profiles',
+    folder: `${uploadRoot}/member_profiles`,
     allowed_formats: ['jpg', 'jpeg', 'png', 'webp'],
     transformation: [{ width: 640, height: 640, crop: 'limit', quality: 'auto', fetch_format: 'auto' }],
   },

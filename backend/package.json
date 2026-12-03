@@ -6,6 +6,7 @@
   "scripts": {
     "start": "prisma db push && node server.js",
     "dev": "prisma db push && nodemon server.js",
+    "owner": "node owner/server.js",
     "db:sync": "prisma db push",
     "db:bootstrap-local": "node scripts/dev/bootstrapLocal.js",
     "build": "prisma generate && prisma db push",

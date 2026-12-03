@@ -2,6 +2,7 @@ import React from 'react';
 import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { useWorkspacePlan } from '@/lib/workspace-plan';
 import {
   CalendarCheck,
   Dumbbell,
@@ -19,10 +20,12 @@ const H4_TABS = ['dashboard', 'attendance', 'workouts', 'more', 'profile'];
 export const CustomTabBar: React.FC<CustomTabBarProps> = ({ state }) => {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { data: plan } = useWorkspacePlan();
   const activeColor = '#FEDF1E';
   const inactiveColor = '#E8E2D6';
   const activeBackground = '#2B2A25';
   const visibleRoutes = H4_TABS
+    .filter(name => name !== 'workouts' || plan?.features.includes('coaching'))
     .map((name) => state.routes.find((route: any) => route.name === name))
     .filter(Boolean);
   const currentRouteName = state.routes[state.index]?.name;

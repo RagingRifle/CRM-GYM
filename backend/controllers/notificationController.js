@@ -11,9 +11,10 @@ const User = require('../models/User');
 const getNotifications = catchAsync(async (req, res, next) => {
     try {
         // 1. Auto-generate alerts before fetching
-        await generateAutomatedAlerts(req.user);
+        const remindersOnly = req.query.type === 'reminder';
+        if (!remindersOnly) await generateAutomatedAlerts(req.user);
 
-        const notifications = await Notification.find({ recipientId: req.user._id })
+        const notifications = await Notification.find({ recipientId: req.user._id, ...(remindersOnly && { type: 'reminder' }) })
             .sort({ createdAt: -1 })
             .limit(20);
 

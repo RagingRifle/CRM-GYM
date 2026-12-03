@@ -38,6 +38,7 @@ function NavigationGuard() {
 
     // Authenticated — resolve correct destination
     const role = user?.role;
+    if (segmentsList[0] === 'reminders') return;
     const isStaff = role && ['superadmin', 'admin', 'trainer', 'receptionist', 'h4_admin'].includes(role);
     const isMember = role === 'member';
 

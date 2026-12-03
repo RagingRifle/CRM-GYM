@@ -1,8 +1,9 @@
 const catchAsync = require('../utils/catchAsync');
-const AppError = require('../utils/appError');
 const User = require('../models/User');
 const Member = require('../models/Member');
 const MemberTrainerAssignment = require('../models/MemberTrainerAssignment');
+
+const staffRoles = ['trainer', 'receptionist'];
 
 // @desc    Get all staff members
 // @route   GET /api/staff
@@ -10,7 +11,7 @@ const MemberTrainerAssignment = require('../models/MemberTrainerAssignment');
 const getStaff = catchAsync(async (req, res, next) => {
     try {
         const query = {
-            role: { $in: ['admin', 'trainer', 'receptionist'] },
+            role: { $in: staffRoles },
             ...req.tenantFilter
         };
 
@@ -35,7 +36,7 @@ const createStaff = catchAsync(async (req, res, next) => {
             return res.status(400).json({ message: 'All fields are required' });
         }
 
-        if (!['admin', 'trainer', 'receptionist'].includes(role)) {
+        if (!staffRoles.includes(role)) {
             return res.status(400).json({ message: 'Invalid role' });
         }
         let assignedBranchId = req.user.branchId || branchId || null;
@@ -91,10 +92,7 @@ const createStaff = catchAsync(async (req, res, next) => {
 const updateStaff = catchAsync(async (req, res, next) => {
     try {
         const { name, email, password, role, trainerMemberLimit, trainerPermissions, branchId } = req.body;
-        const query = { _id: req.params.id, gymId: req.user.gymId, ...(req.user.branchId && { branchId: req.user.branchId }) };
-        if (req.user.branchId) {
-            query.branchId = req.user.branchId;
-        }
+        const query = { _id: req.params.id, gymId: req.user.gymId, role: { $in: staffRoles }, ...(req.user.branchId && { branchId: req.user.branchId }) };
         const staff = await User.findOne(query);
 
         if (!staff) {
@@ -111,7 +109,7 @@ const updateStaff = catchAsync(async (req, res, next) => {
 
         staff.name = name || staff.name;
         if (role) {
-            if (!['admin', 'trainer', 'receptionist'].includes(role)) {
+            if (!staffRoles.includes(role)) {
                 return res.status(400).json({ message: 'Invalid role' });
             }
             staff.role = role;
@@ -151,10 +149,7 @@ const updateStaff = catchAsync(async (req, res, next) => {
 // @access  Private/Admin
 const deleteStaff = catchAsync(async (req, res, next) => {
     try {
-        const query = { _id: req.params.id, gymId: req.user.gymId, ...(req.user.branchId && { branchId: req.user.branchId }) };
-        if (req.user.branchId) {
-            query.branchId = req.user.branchId;
-        }
+        const query = { _id: req.params.id, gymId: req.user.gymId, role: { $in: staffRoles }, ...(req.user.branchId && { branchId: req.user.branchId }) };
         const staff = await User.findOne(query);
         if (!staff) {
             return res.status(404).json({ message: 'Staff member not found' });
